@@ -1,9 +1,9 @@
 {
-  "name": "power-flow-card-plus",
+  "name": "power-flow-card-extended",
   "private": true,
-  "version": "0.3.7",
+  "version": "3.0.0",
   "type": "module",
-  "description": "A power flow card for Home Assistant",
+  "description": "An enhanced custom Lovelace card for Home Assistant power flow dashboards.",
   "keywords": [
     "home-assistant",
     "homeassistant",
@@ -13,11 +13,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/flixlix/power-flow-card-plus.git"
+    "url": "git+https://github.com/acenuke/power-flow-card-extended.git"
   },
-  "author": "flixlix",
+  "author": "acenuke",
   "bugs": {
-    "url": "https://github.com/flixlix/power-flow-card-plus/issues"
+    "url": "https://github.com/acenuke/power-flow-card-extended/issues"
   },
-  "homepage": "https://github.com/flixlix/power-flow-card-plus#readme"
+  "homepage": "https://github.com/acenuke/power-flow-card-extended#readme"
 }
