@@ -1,0 +1,23 @@
+﻿{
+    "name":  "power-flow-card-extended",
+    "private":  true,
+    "version":  "1.1.0",
+    "type":  "module",
+    "description":  "An enhanced custom Lovelace card for Home Assistant power flow dashboards.",
+    "keywords":  [
+                     "home-assistant",
+                     "homeassistant",
+                     "hass",
+                     "dashboard",
+                     "custom-cards"
+                 ],
+    "repository":  {
+                       "type":  "git",
+                       "url":  "git+https://github.com/acenuke/power-flow-card-extended.git"
+                   },
+    "author":  "acenuke",
+    "bugs":  {
+                 "url":  "https://github.com/acenuke/power-flow-card-extended/issues"
+             },
+    "homepage":  "https://github.com/acenuke/power-flow-card-extended#readme"
+}

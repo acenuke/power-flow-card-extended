@@ -1,6 +1,6 @@
 {
-  "name": "Power Flow Card Extended",
+  "name": "Power Flow Card Plus",
   "render_readme": true,
   "homeassistant": "2023.12.3",
-  "filename": "power-flow-card-extended.js"
+  "filename": "power-flow-card-plus.js"
 }
