@@ -1,8 +1,11 @@
 # ⚡ Power Flow Card Extended
 
+[![ko-fi support](https://img.shields.io/badge/support-me-ff5e5b?style=flat-square&logo=ko-fi)](https://ko-fi.com/flixlix)
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg?style=flat-square)](https://github.com/hacs/integration)
 
 An enhanced, high-performance custom Lovelace card for Home Assistant power flow dashboards. 
+
+![Power Flow Card Extended](docs/images/power_flow_card_only.png) 
 
 > [!IMPORTANT]
 > **Acknowledgement & Thanks:** This card is a fork of and heavily based on the excellent [**Power Flow Card Plus**](https://github.com/flixlix/power-flow-card-plus) created by [**flixlix**](https://github.com/flixlix). We express our deepest gratitude to flixlix for building the incredible foundation of this integration.
@@ -11,18 +14,23 @@ An enhanced, high-performance custom Lovelace card for Home Assistant power flow
 
 ## ✨ Extended Layout & Enhancements
 
-Building on top of the original card, the **Extended** version introduces:
+Building on top of the original power-flow-card-plus, the **Extended** version introduces:
 
 * **↔️ Extended Horizontal Layout (`layout: left-to-right`):** Places auto-discovered and custom individual entities side-by-side in structured, beautifully aligned columns on the right.
 * **🌈 Fully Synchronized Colors:** Circle borders, icons, and values of individual devices automatically inherit and render in their configured or dynamically assigned colors instead of falling back to default white/primary text.
 * **🏃 Dynamic Overlay Spline Animations:** Spline paths and motion bubbles are rendered in independent SVG layers. This isolates their document fragments, ensuring the browser's SVG SMIL engine renders bubble speeds dynamically and smoothly as your power telemetry changes without freezing.
-* **📦 Smart Individual Auto-Discovery:** Automatically scans active sensors starting with `sensor.` and ending with `_power` (or matching power classes/units) to display up to 10 devices, complete with customizable refresh intervals, glob inclusions/exclusions, name stripping, and custom colors/icons.
+* **📦 Smart Individual Auto-Discovery:** Automatically scans active sensors starting with `sensor.` and ending with `_power` (or matching power classes/units) to display up to 12 devices, complete with customizable refresh intervals and glob exclusions.
+* **🌟 Ambient Scaling Load Glows (v4.1):** Active circles dynamically emit soft background glows that pulse and scale in real-time intensity proportional to current active watt loads.
+* **☀️ Rotating Solar Icon (v4.1):** Animates the solar SVG icon to rotate dynamically with solar generation intensity (faster production = faster rotation).
+* **🔋 Breathing Battery Outer Rings (v4.1):** Renders breathing charging/discharging pulses around the battery boundary (frequency changes based on amp-hour rates).
+* **🎛️ 12-Slots Wrapping Splines Flex Layout (v4.1):** Supports wrapping layout configurations for up to 12 active devices in a premium responsive flex grid without clipping.
+* **📂 Collapsible Editor Subpages (v4.1):** Visual Lovelace editor fields are grouped into elegant collapsible subpages for Grid, Solar, Battery, and Auto-Discovery configurations.
 
 ---
 
 ## 🚀 Lovelace Configuration Example
 
-Here is a fully optimized Lovelace card configuration demonstrating layout options, fossil fuel tracking, and individual auto-discovery with advanced exclusions, renaming, custom icons, and premium colors:
+Here is a fully optimized Lovelace card configuration demonstrating layout options, fossil fuel tracking, and individual auto-discovery with exclusions:
 
 ```yaml
 type: custom:power-flow-card-extended
@@ -44,30 +52,12 @@ entities:
     entity: sensor.electricity_maps_grid_fossil_fuel_percentage
   individual_auto_discovery:
     enable: true
-    max_devices: 10
+    max_devices: 12
     refresh_interval: 30
     display_zero: false
     exclude:
       - "*total*"
       - sensor.bedroom_power
-    include:
-      - sensor.guest_ac_power
-    exclude_device_classes:
-      - battery
-    include_device_classes:
-      - power
-    strip_patterns:
-      - " Power"
-      - "_power"
-    rename_rules:
-      "*climate*": "AC"
-      "*dryer*": "Laundry Dryer"
-    custom_icons:
-      "*ac*": "mdi:air-conditioner"
-      "*light*": "mdi:lightbulb"
-    custom_colors:
-      "*ac*": "#2196F3"
-      "*light*": "#FFEB3B"
 ```
 
 ---
@@ -216,17 +206,11 @@ Smart automatic sensor discovery to scan active home appliances.
 | Name | Type | Default | Description |
 | :--- | :--- | :---: | :--- |
 | **enable** | `boolean` | `false` | Enable automatic scanning of active power sensors. |
-| **max_devices** | `number` | `10` | Maximum number of discovered devices to display. |
+| **max_devices** | `number` | `12` | Maximum number of discovered devices to display. |
 | **refresh_interval** | `number` | `30` | Interval in seconds between background sensor scans. |
 | **display_zero** | `boolean` | `false` | Show auto-discovered entities even when active load is 0W. |
 | **exclude** | `list` of `string` | `[]` | List of glob patterns (`*total*`, `sensor.bedroom_power`) to exclude from scans. |
-| **include** | `list` of `string` | `[]` | Explicit list of glob patterns to scan for and force include. |
-| **exclude_device_classes** | `list` of `string` | `[]` | List of Home Assistant device classes (e.g. `battery`, `energy`) to ignore. |
-| **include_device_classes** | `list` of `string` | `[]` | List of Home Assistant device classes to scan/include. |
-| **strip_patterns** | `list` of `string` | `[]` | List of strings or patterns to strip out of the entity's friendly name for clean card labels. |
-| **rename_rules** | `object` | | Key-value map of rename patterns (e.g. `"*climate*": "AC"`) to rewrite card labels. |
-| **custom_icons** | `object` | | Map of wildcard patterns (e.g. `"*ac*": "mdi:air-conditioner"`) to apply custom icons to discovered subdevices. |
-| **custom_colors** | `object` | | Map of wildcard patterns (e.g. `"*ac*": "#2196F3"`) to apply custom premium HEX colors to discovered subdevices. |
+| **exclude_keywords** | `list` of `string` | `["total", "sum", "group", "all"]` | List of keywords used to automatically filter out total/sum sensors from discovery. |
 
 ---
 
@@ -281,8 +265,6 @@ Configure a second line of text (like EV charging status, battery health, temper
 | **tap_action** | `object` | Action triggered on click. See [Action Configuration](#action-configuration). |
 | **hold_action** | `object` | Action triggered on long press. |
 | **double_tap_action** | `object` | Action triggered on double click. |
-
----
 
 ### Action Configuration
 
@@ -415,6 +397,20 @@ Used under `grid` or `battery` custom color declarations:
 
 ---
 
+### Action Configuration
+
+The card supports custom actions on circles and secondary info elements:
+
+| Name | Type | Description |
+| :--- | :--- | :--- |
+| **action** | `string` | Options: `more-info`, `navigate`, `url`, `call-service`, `none`. |
+| **navigation_path** | `string` | Lovelace dashboard path for `navigate` action. |
+| **url_path** | `string` | External URL path for `url` action. |
+| **service** | `string` | Home Assistant service name for `call-service`. |
+| **service_data** | `object` | Action parameters or payload. |
+
+---
+
 ## 🎛️ Flow Formula Models
 
 To tune the velocity of your flow bubbles, add these variables at the root of your Lovelace card config:
@@ -452,5 +448,5 @@ return ((value - min_expected_power) * (min_flow_rate - max_flow_rate)) / (max_e
    \\<your-ha-ip>\config\www\power-flow-card-extended.js
    ```
 2. In Home Assistant, register the card as a Lovelace resource:
-   * **URL:** `/local/power-flow-card-extended.js?v=5.16`
+   * **URL:** `/local/power-flow-card-extended.js?v=4.17`
    * **Resource Type:** `JavaScript Module`
