@@ -1,0 +1,14 @@
+# GSD & Antigravity files (contains settings/keys/personal info)
+.gemini
+.agents
+.gemini-AceHome
+.agents-AceHome
+.planning
+
+# Node.js
+node_modules/
+package-lock.json
+
+# OS files
+.DS_Store
+Thumbs.db
