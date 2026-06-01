@@ -25,9 +25,71 @@ Power Flow Card Extended consolidates multiple energy sensors into a single anim
 
 ---
 
+## 🛠️ Installation & Setup
+
+You can install this card either via HACS (recommended) or manually.
+
+### Option 1: Via HACS (Home Assistant Community Store)
+
+1. Open **HACS** in your Home Assistant instance.
+2. Click the three dots in the top-right corner and select **Custom repositories**.
+3. Add the following repository URL and select **Lovelace** as the category:
+   ```
+   https://github.com/acenuke/power-flow-card-extended
+   ```
+4. Click **Add**.
+5. Find **Power Flow Card Extended** in the HACS dashboard and click **Download**.
+6. Refresh your browser or reload Lovelace resources.
+
+### Option 2: Manual Installation
+
+1. Download the compiled bundle `power-flow-card-extended.js` from the [releases page](https://github.com/acenuke/power-flow-card-extended/releases).
+2. Copy `power-flow-card-extended.js` to your Home Assistant config directory under `www/`:
+   ```bash
+   \\<your-ha-ip>\config\www\power-flow-card-extended.js
+   ```
+3. Register the module as a Lovelace resource in your Home Assistant configuration:
+   * **URL:** `/local/power-flow-card-extended.js?v=4.17`
+   * **Resource Type:** `JavaScript Module`
+
+---
+
+
+
+## 🛠️ Installation & Setup
+
+You can install this card either via HACS (recommended) or manually.
+
+### Option 1: Via HACS (Home Assistant Community Store)
+
+1. Open **HACS** in your Home Assistant instance.
+2. Click the three dots in the top-right corner and select **Custom repositories**.
+3. Add the following repository URL and select **Lovelace** as the category:
+   ```
+   https://github.com/acenuke/power-flow-card-extended
+   ```
+4. Click **Add**.
+5. Find **Power Flow Card Extended** in the HACS dashboard and click **Download**.
+6. Refresh your browser or reload Lovelace resources.
+
+### Option 2: Manual Installation
+
+1. Download the compiled bundle `power-flow-card-extended.js` from the [releases page](https://github.com/acenuke/power-flow-card-extended/releases).
+2. Copy `power-flow-card-extended.js` to your Home Assistant config directory under `www/`:
+   ```bash
+   \\<your-ha-ip>\config\www\power-flow-card-extended.js
+   ```
+3. Register the module as a Lovelace resource in your Home Assistant configuration:
+   * **URL:** `/local/power-flow-card-extended.js?v=4.17`
+   * **Resource Type:** `JavaScript Module`
+
+---
+
+
+
 ## ✨ Extended Layout & Features
 
-Building on top of the original energy card, this extended version introduces:
+Building on top of the original power-flow-card-plus, this extended version introduces:
 * **Horizontal Layout (`layout: left-to-right`):** Positions auto-discovered and custom individual entities side-by-side in structured, beautifully aligned columns on the right.
 * **Fully Synchronized Colors:** Circle borders, icons, and text automatically inherit and render configured colors instead of reverting to default white or primary text.
 * **Dynamic Spline Animations:** Independent SVG layering for paths and bubble animations prevents browser rendering stutters. Bubble speeds adjust fluidly as power metrics change.
@@ -145,9 +207,30 @@ entities:
       - "all"
 ```
 
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
+
 ---
 
 ## 🎛️ Detailed Configuration Reference
+
+Below are descriptions and options for every configuration table, alongside direct usage examples.
+
+### 📋 Table of Contents
+* [1. Card Options Table](#1-card-options-table)
+* [2. Entities Object Table](#2-entities-object-table)
+* [3. Grid Configuration Table](#3-grid-configuration-table)
+* [4. Solar Configuration Table](#4-solar-configuration-table)
+* [5. Battery Configuration Table](#5-battery-configuration-table)
+* [6. Individual Configuration Table](#6-individual-configuration-table)
+* [7. Individual Auto-Discovery Table](#7-individual-auto-discovery-table)
+* [8. Home Configuration Table](#8-home-configuration-table)
+* [9. Fossil Fuel Configuration Table](#9-fossil-fuel-configuration-table)
+* [10. Secondary Info Configuration Table](#10-secondary-info-configuration-table)
+* [11. Split Entities Configuration](#11-split-entities-configuration)
+* [12. Color Object Table](#12-color-object-table)
+* [13. Display Zero Lines Configuration](#13-display-zero-lines-configuration)
+* [14. Power Outage Configuration](#14-power-outage-configuration)
+* [15. Action Configuration Table](#15-action-configuration-table)
 
 Below are descriptions and options for every configuration table, alongside direct usage examples.
 
@@ -186,14 +269,23 @@ These settings configure the core card behavior, layout options, sizing, and dec
 
 **Card Options Example:**
 ```yaml
+# Core card type definition
 type: custom:power-flow-card-extended
+# Renders auto-discovered/individual appliances in columns on the right side
 layout: left-to-right
+# Enable opening Home Assistant more-info popup upon tapping the circles
 clickable_entities: true
+# Round kilowatt (kW) values to two decimal digits
 kilo_decimals: 2
+# Scale speed absolutely based on actual watt readings rather than relative sum
 use_new_flow_rate_model: true
+# Animation bubbles travel along paths in minimum of 2 seconds (high loads)
 min_flow_rate: 2
+# Animation bubbles travel along paths in maximum of 8 seconds (standby loads)
 max_flow_rate: 8
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -213,10 +305,15 @@ Configures which core energy components (solar, battery, grid, auto-discovery) a
 **Entities Example:**
 ```yaml
 entities:
+  # The utility grid connection sensor
   grid: { entity: sensor.grid_power }
+  # The solar PV system production sensor
   solar: { entity: sensor.solar_power }
+  # The aggregate household consumption sensor
   home: { entity: sensor.home_power }
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -241,14 +338,21 @@ Handles the power import/export states, color styling, outages, and voltage stat
 **Grid Example:**
 ```yaml
 grid:
+  # Power sensor (positive for import, negative for export)
   entity: sensor.grid_power
+  # Custom label displayed beneath the grid circle
   name: Grid Power
+  # Dynamically switch the circle border color based on import vs export
   color_circle: color_dynamically
+  # Dynamically switch the center icon color based on import vs export
   color_icon: color_dynamically
+  # Display grid line voltage inside the bubble as secondary information
   secondary_info:
     entity: sensor.grid_voltage
     unit_of_measurement: V
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -271,14 +375,21 @@ Handles solar production tracking, dynamic panel icons, and solar peak tracking.
 **Solar Example:**
 ```yaml
 solar:
+  # Real-time solar production entity ID
   entity: sensor.solar_production
+  # Label displayed beneath the solar circle
   name: Solar PV
+  # Custom HEX color for the solar circle border, lines, and text
   color: "#f1c40f"
+  # Force the center SVG solar icon to match the yellow theme color
   color_icon: true
+  # Display total daily accumulated solar generation inside the bubble
   secondary_info:
     entity: sensor.solar_today_kwh
     unit_of_measurement: kWh
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -305,13 +416,19 @@ Tracks battery power charge/discharge states, charging percentages (SoC), and br
 **Battery Example:**
 ```yaml
 battery:
+  # Battery power draw sensor (positive for charge, negative for discharge)
   entity: sensor.battery_power
+  # State of charge (SoC) sensor ID providing percentage (0-100)
   state_of_charge: sensor.battery_percentage
+  # Custom colors mapping consumption (charging) and production (discharging)
   color:
-    consumption: "#2ecc71"
-    production: "#3498db"
+    consumption: "#2ecc71" # Green charging color
+    production: "#3498db" # Blue discharging color
+  # Border circle dynamically inherits the green/blue state color
   color_circle: color_dynamically
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -342,12 +459,19 @@ Configures explicit individual appliances that occupy custom bubbles inside the 
 ```yaml
 individual:
   - entity: sensor.refrigerator_power
+    # Label displayed under the appliance bubble
     name: Fridge
+    # Icon rendered in the center of the bubble
     icon: mdi:fridge
+    # Custom color theme for this device
     color: "#1abc9c"
+    # Enable matching icon color to the circle theme color
     color_icon: true
+    # Scale flow bubble velocity dynamically based on actual refrigerator draw
     calculate_flow_rate: true
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -360,29 +484,86 @@ Manages the automated background scanner that identifies and populates active po
 | **max_devices** | `number` | `12` | Maximum number of discovered devices to display on the card. |
 | **refresh_interval** | `number` | `30` | Time interval in seconds between sensor scans. |
 | **display_zero** | `boolean` | `false` | Display discovered sensors even when power is 0W. |
-| **include** | `list` of `string` | `[]` | List of glob patterns to explicitly include in auto-discovery (overriding room exclusions). |
-| **exclude** | `list` of `string` | `[]` | List of glob patterns (`*total*`, `sensor.bedroom_power`) to exclude from scans. |
+| **exclude** | `list` of `string` | `[]` | List of glob patterns (`*total*`, `sensor.bedroom_power`) to exclude from scans (highest precedence). |
+| **include** | `list` of `string` | `[]` | List of glob patterns (`sensor.living_room_tv_power`) to explicitly include in scans, overriding room-level exclusions. |
 | **exclude_keywords** | `list` of `string` | `["total", "sum", "group", "all"]` | List of keywords used to automatically filter out total/sum sensors from discovery. |
-| **exclude_device_classes** | `list` of `string` | `[]` | List of device classes (e.g. `battery`, `energy`) to exclude from scans. |
-| **include_device_classes** | `list` of `string` | `[]` | List of device classes to exclusively scan. |
-| **strip_patterns** | `list` of `string` | `[]` | List of string or regex patterns (e.g. `/_power$/i`) to strip from sensor names. |
-| **rename_rules** | `object` | `{}` | Dictionary mapping of sensor pattern match to new friendly name. |
-| **custom_icons** | `object` | `{}` | Dictionary mapping of sensor pattern match to standard `mdi:` icons. |
-| **custom_colors** | `object` | `{}` | Dictionary mapping of sensor pattern match to HEX color codes. |
+| **exclude_rooms** | `list` of `string` | `[]` | List of Area/Room name or ID patterns (`Living Room`, `bedroom*`) to exclude from scans. |
+| **include_rooms** | `list` of `string` | `[]` | List of Area/Room name or ID patterns (`Kitchen`, `bedroom*`) to exclusively include in scans. |
 
 **Auto-Discovery Example:**
 ```yaml
 individual_auto_discovery:
+  # Enable automatic scanning of active power sensors and plugs
   enable: true
-  max_devices: 8
-  refresh_interval: 60
+  # Maximum number of discovered devices to place on the card layout (up to 12)
+  max_devices: 12
+  # Rescan entity states for active status updates every 30 seconds
+  refresh_interval: 30
+  # Do not display discovered smart plugs if their real-time load is 0W
+  display_zero: false
+  # Specific list of sensors or glob patterns to explicitly exclude from discovery
   exclude:
-    - sensor.whole_house_power
-    - "*backup*"
+    - "*total*"
+    - sensor.bedroom_air_conditioner_power
+  # Explicitly include specific sensors, overriding room-level exclusions
+  include:
+    - sensor.living_room_tv_power
+  # Automated filters to skip aggregate or totalized group sensors from discovery
   exclude_keywords:
     - "total"
+    - "sum"
+    - "group"
     - "all"
+  # Exclude entire Areas or Rooms from power sensor auto-discovery
+  exclude_rooms:
+    - "Guest Room"
+  # Exclusively include sensors belonging to these specific Rooms/Areas
+  include_rooms:
+    - "Living Room"
+    - "Kitchen"
+  # Ignore discovered devices belonging to specific device classes
+  exclude_device_classes:
+    - "battery"
+  # Restrict discovery only to sensors belonging to these specific classes
+  include_device_classes:
+    - "power"
+  # Regex pattern to strip text suffixes or cleanup friendly names automatically
+  strip_patterns:
+    - "/_power$/i"
+    - " Smart Plug"
+  # Hardcode custom name overrides for discovered entity IDs
+  rename_rules:
+    sensor.living_room_tv_power: "Living Room TV"
+    "*refrigerator*": "Fridge"
+  # Assign custom icons dynamically to discovered devices matching search globs
+  custom_icons:
+    "*refrigerator*": "mdi:fridge"
+    "*tv*": "mdi:television"
+  # Assign custom colors dynamically to discovered devices matching search globs
+  custom_colors:
+    "*refrigerator*": "#1abc9c"
+    "*tv*": "#3498db"
+  # Enable subtle ambient glow effects around auto-discovered appliance circles
+  enable_glow: true
+  # Enable particle flow bubble animations for discovered appliance connection lines
+  enable_animations: true
+  # Power threshold (Watts) where low-intensity glow colors begin scaling
+  glow_low_threshold: 50
+  # Power threshold (Watts) where maximum-intensity glow colors cap out
+  glow_high_threshold: 1000
+  # Custom ambient glow color at low power levels
+  glow_low_color: "#00b894"
+  # Custom ambient glow color at high power levels
+  glow_high_color: "#d63031"
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
+
+> [!IMPORTANT]
+> **Precedence and Overrides:**
+> 1. **Per-Entity Include (`include`)**: Explicitly included entities will **always be included**, bypassing any room-level exclusions (`exclude_rooms`).
+> 2. **Per-Entity Exclude (`exclude`)**: Explicitly excluded entities will **always be excluded**, bypassing any room-level inclusions (`include_rooms`).
+> 3. **Room Filters**: If not overridden, entities in rooms matching `exclude_rooms` are filtered out, and only entities in rooms matching `include_rooms` are kept.
 
 > [!TIP]
 > **Understanding `exclude` vs `exclude_keywords`:**
@@ -408,11 +589,17 @@ Controls the primary household load bubble that displays aggregate consumption.
 **Home Example:**
 ```yaml
 home:
+  # Main home consumption power entity ID (used for more-info popup)
   entity: sensor.home_power
+  # Label displayed under the home circle
   name: Home Load
+  # Subtracts the sum of all individual devices from this displayed bubble total
   subtract_individual: true
+  # Sets the home icon color dynamically based on its largest energy source
   color_icon: solar
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -435,12 +622,19 @@ Tracks low-carbon vs. high-carbon grid makeup, displaying clean energy stats.
 **Fossil Fuel Example:**
 ```yaml
 fossil_fuel_percentage:
+  # Entity providing clean/low-carbon fuel percentage (0-100)
   entity: sensor.grid_fossil_fuel_percentage
+  # Custom label displayed below the clean energy circle
   name: Clean Grid
+  # Custom HEX color for the circle border and connection line
   color: "#2ecc71"
+  # Display the state value as a percentage (e.g. 45%) instead of Watts
   state_type: percentage
+  # Scale flow speed dynamically based on the percentage value
   calculate_flow_rate: true
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -466,11 +660,17 @@ Maps additional stats, battery statuses, or templates inside circle boundaries.
 **Secondary Info Example:**
 ```yaml
 secondary_info:
+  # Entity providing the secondary value to render
   entity: sensor.battery_temperature
+  # Text unit appended to the state value
   unit_of_measurement: °C
+  # Decimal rounding precision
   decimals: 1
+  # Small icon next to the secondary text
   icon: mdi:thermometer
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -486,9 +686,13 @@ Used under `grid` or `battery` objects if you import/export or charge/discharge 
 ```yaml
 grid:
   entity:
+    # Sensor entity tracking imports (consumption from grid)
     consumption: sensor.grid_power_import
+    # Sensor entity tracking exports (production returned to grid)
     production: sensor.grid_power_export
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -503,9 +707,13 @@ Defines separate import/export or charging/discharging styling.
 **Color Object Example:**
 ```yaml
 color:
+  # HEX color code for exports or discharging state
   production: "#74b9ff"
+  # HEX color code for imports or charging state
   consumption: "#ff7675"
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -521,9 +729,13 @@ Controls styling and visibility of paths during inactive periods.
 **Zero Lines Example:**
 ```yaml
 display_zero_lines:
+  # Mode of rendering inactive flow lines (transparency, show, hide, etc.)
   mode: transparency
+  # Transparency percentage from 0 (solid) to 100 (hidden) for inactive lines
   transparency: 70
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -542,11 +754,17 @@ Triggers custom outage styles and generator flow visuals when grid connection fa
 **Power Outage Example:**
 ```yaml
 power_outage:
+  # Binary sensor entity tracking grid status
   entity: binary_sensor.grid_status
+  # State value that indicates a power outage occurred
   state_alert: "offline"
+  # Custom warning label displayed below the grid bubble during outage
   label_alert: "BACKUP GENERATOR RUNNING"
+  # Standby generator wattage sensor showing secondary load flows to home
   entity_generator: sensor.generator_power_watts
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -565,15 +783,19 @@ Standardizes click, hold, and double-tap actions using standard Home Assistant L
 
 **Actions Example:**
 ```yaml
+# Triggered when single-tapping the circle/label
 tap_action:
   action: navigate
   navigation_path: /lovelace/kitchen
+# Triggered when double-tapping the circle/label
 double_tap_action:
   action: call-service
   service: light.toggle
   target:
     entity_id: light.kitchen_lights
 ```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -595,6 +817,8 @@ Dot velocity scales relative to the total combined power active across the entir
 max_flow_rate - (value / totalLines) * (max_flow_rate - min_flow_rate);
 ```
 
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
+
 ### 2. New Flow Model (Absolute)
 Dot velocity scales absolutely for each path independent of others. Highly intuitive for judging exact load sizes visually.
 ```js
@@ -602,14 +826,6 @@ if (value > max_expected_power) return min_flow_rate;
 return ((value - min_expected_power) * (min_flow_rate - max_flow_rate)) / (max_expected_power - min_expected_power) + max_flow_rate;
 ```
 
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
+
 ---
-
-## 🛠️ Installation & Setup
-
-1. Copy the compiled bundle `power-flow-card-extended.js` to your Home Assistant config local directory:
-   ```bash
-   \\<your-ha-ip>\config\www\power-flow-card-extended.js
-   ```
-2. Register the module as a Lovelace resource in your Home Assistant configuration:
-   * **URL:** `/local/power-flow-card-extended.js?v=4.17`
-   * **Resource Type:** `JavaScript Module`
