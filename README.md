@@ -3,53 +3,133 @@
 [![ko-fi support](https://img.shields.io/badge/support-me-ff5e5b?style=flat-square&logo=ko-fi)](https://ko-fi.com/flixlix)
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg?style=flat-square)](https://github.com/hacs/integration)
 
-An enhanced, high-performance custom Lovelace card for Home Assistant power flow dashboards. 
+A real-time energy flow card for your Home Assistant dashboard. This card visualizes your household energy distribution—including solar generation, grid import/export, battery storage, and individual appliance loads—in a single, cohesive, and modern interface.
 
-![Power Flow Card Extended](docs/images/power_flow_card_only.png) 
+![Power Flow Card Extended](docs/images/power_flow_card_only.png)
+
+---
+
+## Why Use This Card?
+
+Power Flow Card Extended consolidates multiple energy sensors into a single animated diagram. It helps you:
+
+* **Understand Distribution**: View where your electricity originates (Solar panels, Battery, or the Grid) and exactly where it goes (your EV charger, HVAC, or household appliances) in real time.
+* **Visualize Load Intensity**: Active elements scale dynamically. Solar icons rotate faster during high production, batteries show breathing charging rings, and load paths emit soft background glows proportional to current energy usage.
+* **Save Setup Time**: An intelligent auto-discovery engine automatically scans active power sensors and smart plugs, arranging them in a clean layout of up to 12 devices without manual YAML mapping.
+* **Adapt to Any Screen**: Supports both vertical and horizontal layouts. It automatically wraps and realigns components so that your dashboard looks clean on mobile, wall tablets, and desktop screens.
+
+---
 
 > [!IMPORTANT]
 > **Acknowledgement & Thanks:** This card is a fork of and heavily based on the excellent [**Power Flow Card Plus**](https://github.com/flixlix/power-flow-card-plus) created by [**flixlix**](https://github.com/flixlix). We express our deepest gratitude to flixlix for building the incredible foundation of this integration.
 
 ---
 
-## ✨ Extended Layout & Enhancements
+## ✨ Extended Layout & Features
 
-Building on top of the original energy card, the **Extended** version introduces:
-
-* **↔️ Extended Horizontal Layout (`layout: left-to-right`):** Places auto-discovered and custom individual entities side-by-side in structured, beautifully aligned columns on the right.
-* **🌈 Fully Synchronized Colors:** Circle borders, icons, and values of individual devices automatically inherit and render in their configured or dynamically assigned colors instead of falling back to default white/primary text.
-* **🏃 Dynamic Overlay Spline Animations:** Spline paths and motion bubbles are rendered in independent SVG layers. This isolates their document fragments, ensuring the browser's SVG SMIL engine renders bubble speeds dynamically and smoothly as your power telemetry changes without freezing.
-* **📦 Smart Individual Auto-Discovery:** Automatically scans active sensors starting with `sensor.` and ending with `_power` (or matching power classes/units) to display up to 12 devices, complete with customizable refresh intervals and glob exclusions.
-* **🌟 Ambient Scaling Load Glows (v4.1):** Active circles dynamically emit soft background glows that pulse and scale in real-time intensity proportional to current active watt loads.
-* **☀️ Rotating Solar Icon (v4.1):** Animates the solar SVG icon to rotate dynamically with solar generation intensity (faster production = faster rotation).
-* **🔋 Breathing Battery Outer Rings (v4.1):** Renders breathing charging/discharging pulses around the battery boundary (frequency changes based on amp-hour rates).
-* **🎛️ 12-Slots Wrapping Splines Flex Layout (v4.1):** Supports wrapping layout configurations for up to 12 active devices in a premium responsive flex grid without clipping.
-* **📂 Collapsible Editor Subpages (v4.1):** Visual Lovelace editor fields are grouped into elegant collapsible subpages for Grid, Solar, Battery, and Auto-Discovery configurations.
+Building on top of the original energy card, this extended version introduces:
+* **Horizontal Layout (`layout: left-to-right`):** Positions auto-discovered and custom individual entities side-by-side in structured, beautifully aligned columns on the right.
+* **Fully Synchronized Colors:** Circle borders, icons, and text automatically inherit and render configured colors instead of reverting to default white or primary text.
+* **Dynamic Spline Animations:** Independent SVG layering for paths and bubble animations prevents browser rendering stutters. Bubble speeds adjust fluidly as power metrics change.
+* **Ambient Scaling Load Glows:** Active circles emit subtle background light halos that scale in intensity relative to current energy consumption.
+* **Solar Icon Rotation:** The solar SVG icon rotates dynamically based on solar generation intensity.
+* **Breathing Battery Rings:** Displays breathing charging/discharging pulses around the battery boundary (frequency changes based on amp-hour rates).
+* **12-Slots Flex Grid Layout:** Supports wrapping configurations for up to 12 active devices in a premium responsive flex grid.
+* **Collapsible Editor Subpages:** Visual Lovelace card editor fields are grouped into collapsible categories (Grid, Solar, Battery, Auto-Discovery).
 
 ---
 
-## 🚀 Lovelace Configuration Example
+## 🚀 Fully Loaded Configuration Example
 
-Here is a fully optimized Lovelace card configuration demonstrating layout options, fossil fuel tracking, and individual auto-discovery with exclusions:
+This configuration demonstrates all major features, layout styles, custom colors, split grid/battery entities, auto-discovery exclusions, and dynamic tap actions:
 
 ```yaml
 type: custom:power-flow-card-extended
-title: Extended Power Flow (Horizontal Layout)
+title: Home Energy Map
 layout: left-to-right
+clickable_entities: true
+use_new_flow_rate_model: true
+min_flow_rate: 1
+max_flow_rate: 6
+min_expected_power: 100
+max_expected_power: 3000
+sort_individual_devices: true
+display_zero_lines:
+  mode: grey_out
+  transparency: 60
 entities:
   grid:
-    entity: sensor.total_house_power
-    display_zero: false
-  home:
-    entity: sensor.all_standby_power
-  battery:
-    state_of_charge: sensor.battery_state_of_charge
-    display_zero: false
+    entity:
+      consumption: sensor.grid_import_power
+      production: sensor.grid_export_power
+    name: Public Utility
+    icon: mdi:transmission-tower
+    color:
+      consumption: "#ff7675"
+      production: "#74b9ff"
+    color_circle: color_dynamically
+    color_icon: color_dynamically
+    secondary_info:
+      entity: sensor.grid_voltage
+      unit_of_measurement: V
+      decimals: 1
+    power_outage:
+      entity: binary_sensor.grid_connected
+      state_alert: "off"
+      label_alert: "GRID OFFLINE"
   solar:
-    entity: sensor.solar_production
-    display_zero: false
+    entity: sensor.solar_power_output
+    name: Photovoltaics
+    icon: mdi:solar-power-variant
+    color: "#fdcb6e"
+    color_icon: true
+    color_value: true
+    secondary_info:
+      template: "{{ states('sensor.solar_peak_today') }} W Peak"
+  battery:
+    entity:
+      consumption: sensor.battery_charge_power
+      production: sensor.battery_discharge_power
+    state_of_charge: sensor.battery_soc
+    state_of_charge_decimals: 0
+    name: Storage Bank
+    color:
+      consumption: "#00b894"
+      production: "#0984e3"
+    color_circle: color_dynamically
+    color_icon: color_dynamically
+  home:
+    entity: sensor.home_power_consumption
+    name: Household Load
+    icon: mdi:home-lightning-bolt
+    color_value: solar
+    color_icon: solar
+    subtract_individual: true
   fossil_fuel_percentage:
-    entity: sensor.electricity_maps_grid_fossil_fuel_percentage
+    entity: sensor.grid_fossil_fuel_percentage
+    name: Fossil Energy
+    icon: mdi:factory
+    color: "#d63031"
+    state_type: percentage
+    calculate_flow_rate: true
+  individual:
+    - entity: sensor.tesla_charging_power
+      name: Tesla Model 3
+      icon: mdi:car-electric
+      color: "#0984e3"
+      color_icon: true
+      color_value: true
+      calculate_flow_rate: true
+      show_direction: true
+      tap_action:
+        action: navigate
+        navigation_path: /lovelace-car/charging
+    - entity: sensor.heat_pump_power
+      name: Climate Control
+      icon: mdi:heat-pump
+      color: "#e17055"
+      color_icon: true
+      color_value: true
   individual_auto_discovery:
     enable: true
     max_devices: 12
@@ -57,357 +137,221 @@ entities:
     display_zero: false
     exclude:
       - "*total*"
-      - sensor.bedroom_power
+      - sensor.bedroom_air_conditioner_power
+    exclude_keywords:
+      - "total"
+      - "sum"
+      - "group"
+      - "all"
 ```
 
 ---
 
-## 🎛️ Detailed Configuration Tables
+## 🎛️ Detailed Configuration Reference
 
-Here is the complete reference guide detailing every available configuration parameter for the YAML editor.
+Below are descriptions and options for every configuration table, alongside direct usage examples.
 
-### Card Options
+### 1. Card Options Table
+These settings configure the core card behavior, layout options, sizing, and decimal rounding.
 
 | Name | Type | Default | Description |
 | :--- | :--- | :---: | :--- |
 | **type** | `string` | **required** | Must be `custom:power-flow-card-extended`. |
-| **entities** | `object` | **required** | One or more sensor entities. See [Entities Object](#entities-object) options below. |
-| **layout** | `string` | `default` | Layout direction. Set to `left-to-right` to enable the extended horizontal layout column on the right for individual entities. |
-| **title** | `string` | | Shows a title at the top of the card. |
-| **dashboard_link** | `string` | | Shows a link to an Energy Dashboard (e.g. `/energy` to link to built-in dashboard). |
-| **dashboard_link_label** | `string` | Go To Energy Dashboard | Custom override for the first dashboard link label. |
-| **second_dashboard_link** | `string` | | Shows another link to an Energy Dashboard (YAML Editor only). |
-| **second_dashboard_link_label** | `string` | Go To Energy Dashboard | Custom override for the second dashboard link label. |
-| **kilo_decimals** | `number` | `1` | Number of decimals rounded to when kilowatts (kW) are displayed. |
-| **mega_decimals** | `number` | `1` | Number of decimals rounded to when megawatts (MW) are displayed. |
-| **base_decimals** | `number` | `1` | Number of decimals rounded to when watts (W) are displayed. |
-| **min_flow_rate** | `number` | `1` | Represents how much time (in seconds) it takes for the quickest dot to travel from one end to the other. |
-| **max_flow_rate** | `number` | `6` | Represents how much time (in seconds) it takes for the slowest dot to travel from one end to the other. |
-| **kilo_threshold** | `number` | `0` | The number of watts to display before converting to and displaying kilowatts. Setting of `0` will always display in kilowatts. |
-| **mega_threshold** | `number` | | The number of watts to display before converting to and displaying megawatts. |
-| **clickable_entities** | `boolean` | `false` | If true, clicking on the entity will open the entity's more info dialog (when tap/hold actions aren't configured). |
-| **min_expected_power** | `number` | `100` | Minimum power (in Watts) representing the lowest speed in the flow formula. |
-| **max_expected_power** | `number` | `2000` | Maximum power (in Watts) representing the highest speed in the flow formula. |
-| **display_zero_lines** | `object` | `{mode: "show"}`| Control behavior of flow lines that are inactive. See [Display Zero Lines](#display-zero-lines-configuration). |
-| **full_size** | `boolean` | `false` | Experimental panel-mode full height viewport centering override. |
-| **style_ha_card** | `css` | | CSS styles to apply to the card container. |
-| **style_card_content** | `css` | | CSS styles to apply to all SVGs and circles of the card. |
-| **use_new_flow_rate_model**| `boolean` | `false` | If `true`, flow bubble velocity scales absolutely based on actual watt values. See [Flow Formula](#flow-formula-models). |
-| **sort_individual_devices**| `boolean` | `true` | If `true`, sorts individual devices in order of power consumption. |
-| **allow_layout_break** | `boolean` | `false` | Always allow up to 4 individual devices to show, even when there is not enough space. |
-| **disable_dots** | `boolean` | `false` | Disables moving animation dots entirely. |
-| **no_labels** | `boolean` | `false` | Hides all text labels under bubbles. |
+| **entities** | `object` | **required** | One or more sensor entities. See [Entities Object](#2-entities-object-table) below. |
+| **layout** | `string` | `default` | Layout style. Set to `left-to-right` to position individual entities in a side-by-side column format on the right. |
+| **title** | `string` | | Displays a title header at the top of the card. |
+| **dashboard_link** | `string` | | Renders a link to an Energy Dashboard (e.g. `/energy`). |
+| **dashboard_link_label** | `string` | Go To Energy Dashboard | Label override for the first dashboard link. |
+| **second_dashboard_link** | `string` | | Renders a second link to another Energy Dashboard. |
+| **second_dashboard_link_label** | `string` | Go To Energy Dashboard | Label override for the second dashboard link. |
+| **kilo_decimals** | `number` | `1` | Number of decimal places to display when power is in kilowatts (kW). |
+| **mega_decimals** | `number` | `1` | Number of decimal places to display when power is in megawatts (MW). |
+| **base_decimals** | `number` | `1` | Number of decimal places to display when power is in watts (W). |
+| **min_flow_rate** | `number` | `1` | Fastest travel time for animation bubbles (in seconds). |
+| **max_flow_rate** | `number` | `6` | Slowest travel time for animation bubbles (in seconds). |
+| **kilo_threshold** | `number` | `0` | Watt threshold before converting display values to kW. `0` always displays in kW. |
+| **mega_threshold** | `number` | | Watt threshold before converting display values to MW. |
+| **clickable_entities** | `boolean` | `false` | If true, clicking on circles opens their Home Assistant more-info dialog. |
+| **min_expected_power** | `number` | `100` | Minimum power (Watts) representing the lowest speed in the flow formula. |
+| **max_expected_power** | `number` | `2000` | Maximum power (Watts) representing the highest speed in the flow formula. |
+| **display_zero_lines** | `object` | `{mode: "show"}`| Inactive flow lines display options. See [Display Zero Lines](#13-display-zero-lines-configuration) below. |
+| **full_size** | `boolean` | `false` | Experimental panel-mode full-height layout centering override. |
+| **style_ha_card** | `css` | | Custom CSS styling to apply to the card container. |
+| **style_card_content** | `css` | | Custom CSS styling to apply to SVGs and circles. |
+| **use_new_flow_rate_model**| `boolean` | `false` | Set `true` to scale bubble speed absolutely based on actual watt values. |
+| **sort_individual_devices**| `boolean` | `true` | Set `true` to sort individual devices automatically by power consumption. |
+| **allow_layout_break** | `boolean` | `false` | Always force up to 4 devices to render even when screen space is restricted. |
+| **disable_dots** | `boolean` | `false` | Disables moving flow bubbles entirely. |
+| **no_labels** | `boolean` | `false` | Hides text labels below bubbles. |
+
+**Card Options Example:**
+```yaml
+type: custom:power-flow-card-extended
+layout: left-to-right
+clickable_entities: true
+kilo_decimals: 2
+use_new_flow_rate_model: true
+min_flow_rate: 2
+max_flow_rate: 8
+```
 
 ---
 
-### Entities Object
-
-At least one of `grid`, `battery`, or `solar` is required. All power entities should have a `unit_of_measurement` attribute of W (watts) or kW (kilowatts).
+### 2. Entities Object Table
+Configures which core energy components (solar, battery, grid, auto-discovery) are mapped.
 
 | Name | Type | Description |
 | :--- | :--- | :--- |
-| **grid** | `object` | Grid options. See [Grid Configuration](#grid-configuration). |
-| **solar** | `object` | Solar options. See [Solar Configuration](#solar-configuration). |
-| **battery** | `object` | Battery options. See [Battery Configuration](#battery-configuration). |
-| **individual** | `array` | Custom individual device options. See [Individual Configuration](#individual-configuration). |
-| **individual_auto_discovery** | `object` | Settings for smart automatic power sensor discovery. See [Individual Auto-Discovery](#individual-auto-discovery). |
-| **home** | `object` | Home options. See [Home Configuration](#home-configuration). |
-| **fossil_fuel_percentage**| `object` | Low-carbon / fossil percentage options. See [Fossil Fuel Configuration](#fossil-fuel-configuration). |
+| **grid** | `object` | Utility Grid options. See [Grid Configuration](#3-grid-configuration-table). |
+| **solar** | `object` | Solar Generation options. See [Solar Configuration](#4-solar-configuration-table). |
+| **battery** | `object` | Battery Storage options. See [Battery Configuration](#5-battery-configuration-table). |
+| **individual** | `array` | Explicitly configured individual appliances. See [Individual Configuration](#6-individual-configuration-table). |
+| **individual_auto_discovery** | `object` | Automated appliance discovery options. See [Auto-Discovery](#7-individual-auto-discovery-table). |
+| **home** | `object` | Home load options. See [Home Configuration](#8-home-configuration-table). |
+| **fossil_fuel_percentage**| `object` | Grid low-carbon percentage options. See [Fossil Fuel Configuration](#9-fossil-fuel-configuration-table). |
+
+**Entities Example:**
+```yaml
+entities:
+  grid: { entity: sensor.grid_power }
+  solar: { entity: sensor.solar_power }
+  home: { entity: sensor.home_power }
+```
 
 ---
 
-### Grid Configuration
+### 3. Grid Configuration Table
+Handles the power import/export states, color styling, outages, and voltage stats.
 
 | Name | Type | Default | Description |
 | :--- | :--- | :---: | :--- |
-| **entity** | `string` \| `object`| *required* | Entity ID supporting negative values for production (export) and positive for consumption (import), or a [Split Entities](#split-entities-configuration) object. |
-| **name** | `string` | `Grid` | Label displayed below the circle. Supports automatic translation. |
-| **icon** | `string` | `mdi:transmission-tower` | Icon inside the Grid Circle. |
-| **color** | `object` | | Custom HEX colors for grid imports/exports. See [Color Object](#color-object). |
+| **entity** | `string` \| `object`| *required* | Power entity (negative for export, positive for import) or a [Split Entities](#11-split-entities-configuration) object. |
+| **name** | `string` | `Grid` | Label displayed below the Grid circle. |
+| **icon** | `string` | `mdi:transmission-tower` | Center icon path. |
+| **color** | `object` | | Import/export color overrides. See [Color Object](#12-color-object-table). |
 | **color_icon** | `string` | `no_color` | Options: `color_dynamically`, `no_color`, `production`, `consumption`. |
-| **display_state** | `string` | `two_way` | Options: `two_way`, `one_way`, `one_way_no_zero`. Configures whether both import and export lines show simultaneously. |
-| **color_circle** | `string` | `consumption` | Options: `color_dynamically`, `production`, `consumption`. Circle border color behavior. |
-| **secondary_info** | `object` | | Extra text displayed inside the Grid circle. See [Secondary Info Configuration](#secondary-info-configuration). |
-| **display_zero_tolerance** | `number` | `0` | Values lower than this are rounded to 0 to prevent noise. |
-| **power_outage** | `object` | | Settings for grid power outage states. See [Power Outage](#power-outage). |
-| **color_value** | `boolean` | `true` | If false, power values will remain in primary text color instead of matching flow direction color. |
-| **invert_state** | `boolean` | `false` | Inverts the state representation (+/- values and flow direction). |
+| **display_state** | `string` | `two_way` | Options: `two_way`, `one_way`, `one_way_no_zero`. Configures inactive arrow lines behavior. |
+| **color_circle** | `string` | `consumption` | Options: `color_dynamically`, `production`, `consumption`. Circle border color mode. |
+| **secondary_info** | `object` | | Extra text displayed inside the bubble. See [Secondary Info](#10-secondary-info-configuration-table). |
+| **display_zero_tolerance** | `number` | `0` | Watt values lower than this are treated as 0 to filter noise. |
+| **power_outage** | `object` | | Outage tracking and warning triggers. See [Power Outage](#14-power-outage-configuration) below. |
+| **color_value** | `boolean` | `true` | If false, power numbers remain in primary text color. |
+| **invert_state** | `boolean` | `false` | Reverses the +/- sign values and corresponding flow directions. |
+
+**Grid Example:**
+```yaml
+grid:
+  entity: sensor.grid_power
+  name: Grid Power
+  color_circle: color_dynamically
+  color_icon: color_dynamically
+  secondary_info:
+    entity: sensor.grid_voltage
+    unit_of_measurement: V
+```
 
 ---
 
-### Solar Configuration
+### 4. Solar Configuration Table
+Handles solar production tracking, dynamic panel icons, and solar peak tracking.
 
 | Name | Type | Default | Description |
 | :--- | :--- | :---: | :--- |
-| **entity** | `string` | *required* | Entity ID providing the value of solar production. |
-| **name** | `string` | `Solar` | Label displayed below the circle. Supports automatic translation. |
-| **icon** | `string` | `mdi:solar-power` | Icon inside the Solar Circle. |
-| **color** | `string` | | Custom HEX color for Solar circle, labels, and lines. |
-| **color_icon** | `boolean` | `false` | If true, the icon color will match the Solar circle's color. |
-| **color_value** | `boolean` | `false` | If true, the state's text color will match the Solar circle's color. |
-| **secondary_info** | `object` | | Extra text inside the circle. See [Secondary Info Configuration](#secondary-info-configuration). |
-| **display_zero** | `boolean` | `true` | If true, the Solar bubble is displayed even when producing 0W. Otherwise, it hides. |
-| **display_zero_state** | `boolean` | `true` | If false, hides the state value if it is exactly `0`. |
-| **invert_state** | `boolean` | `false` | Inverts negative solar readings to positive, treating negative values as 0. |
+| **entity** | `string` | *required* | Entity providing real-time solar production. |
+| **name** | `string` | `Solar` | Label displayed below the Solar circle. |
+| **icon** | `string` | `mdi:solar-power` | Center icon path. |
+| **color** | `string` | | HEX code color for lines, circles, and labels. |
+| **color_icon** | `boolean` | `false` | Match the center icon color to the Solar HEX color. |
+| **color_value** | `boolean` | `false` | Match the value text color to the Solar HEX color. |
+| **secondary_info** | `object` | | Additional info inside the circle. See [Secondary Info](#10-secondary-info-configuration-table). |
+| **display_zero** | `boolean` | `true` | Display the solar bubble even when production is 0W. |
+| **display_zero_state** | `boolean` | `true` | If false, hides the state number when exactly `0`. |
+| **invert_state** | `boolean` | `false` | Inverts negative solar readings to positive (treats negative as 0). |
+
+**Solar Example:**
+```yaml
+solar:
+  entity: sensor.solar_production
+  name: Solar PV
+  color: "#f1c40f"
+  color_icon: true
+  secondary_info:
+    entity: sensor.solar_today_kwh
+    unit_of_measurement: kWh
+```
 
 ---
 
-### Battery Configuration
+### 5. Battery Configuration Table
+Tracks battery power charge/discharge states, charging percentages (SoC), and breathing ring behaviors.
 
 | Name | Type | Default | Description |
 | :--- | :--- | :---: | :--- |
-| **entity** | `string` \| `object`| *required* | Entity ID with negative values for battery production (discharging) and positive for consumption (charging), or [Split Entities](#split-entities-configuration). |
-| **state_of_charge** | `string` | *required* | Entity ID providing the current battery charge percentage (0-100). |
-| **state_of_charge_unit** | `string` | `%` | Unit appended to state of charge. |
-| **state_of_charge_unit_white_space**| `boolean` | `true` | Adds a whitespace between the state of charge value and unit. |
-| **state_of_charge_decimals** | `number` | `0` | Decimal precision for state of charge. |
-| **name** | `string` | `Battery` | Label displayed below the circle. Supports automatic translation. |
-| **icon** | `string` | dynamic | Icon inside the Battery Circle (dynamic based on charge level by default). |
-| **color** | `object` | | Custom colors for charging/discharging. See [Color Object](#color-object). |
+| **entity** | `string` \| `object`| *required* | Battery sensor (negative for discharge, positive for charge) or [Split Entities](#11-split-entities-configuration). |
+| **state_of_charge** | `string` | *required* | Entity providing battery charge percentage (0-100). |
+| **state_of_charge_unit** | `string` | `%` | Unit appended to charge percentage. |
+| **state_of_charge_unit_white_space**| `boolean` | `true` | Add a space between charge value and unit percentage symbol. |
+| **state_of_charge_decimals** | `number` | `0` | Decimal precision for charge percentage. |
+| **name** | `string` | `Battery` | Label displayed below the Battery circle. |
+| **icon** | `string` | dynamic | Center icon path. Defaults to dynamic battery capacity icon. |
+| **color** | `object` | | Custom colors for charging/discharging. See [Color Object](#12-color-object-table). |
 | **color_icon** | `string` | `no_color` | Options: `color_dynamically`, `no_color`, `production`, `consumption`. |
 | **display_state** | `string` | `two_way` | Options: `two_way`, `one_way`, `one_way_no_zero`. |
 | **color_state_of_charge_value**| `string` | `no_color` | Color battery charge percentage dynamically or by state. |
 | **color_circle** | `string` | `consumption` | Options: `color_dynamically`, `production`, `consumption`. |
-| **color_value** | `boolean` | `true` | If false, power values will remain in primary text color. |
-| **invert_state** | `boolean` | `false` | Inverts charge/discharge directions and signs. |
+| **color_value** | `boolean` | `true` | Match power values to flow state color. |
+| **invert_state** | `boolean` | `false` | Reverses charge/discharge flow directions and positive/negative values. |
+
+**Battery Example:**
+```yaml
+battery:
+  entity: sensor.battery_power
+  state_of_charge: sensor.battery_percentage
+  color:
+    consumption: "#2ecc71"
+    production: "#3498db"
+  color_circle: color_dynamically
+```
 
 ---
 
-### Individual Configuration
-
-The `individual` field is a custom array of devices to display inside your flow. Under `layout: left-to-right`, these are beautifully displayed in columns on the right.
+### 6. Individual Configuration Table
+Configures explicit individual appliances that occupy custom bubbles inside the layout.
 
 | Name | Type | Default | Description |
 | :--- | :--- | :---: | :--- |
-| **entity** | `string` | *required* | Entity ID providing individual device consumption. |
-| **name** | `string` | `Car` / `Motorcycle` | Label displayed below the circle. |
-| **icon** | `string` | dynamic | Custom icon path. Defaults based on name index. |
-| **color** | `string` | `#d0cc5b` \| `#964cb5` | Custom HEX color for circles, labels, lines, and text. |
-| **color_icon** | `boolean` | `false` | If true, the icon color will match the circle's color. |
-| **color_label** | `boolean` | `false` | If true, the bubble's label text color will match the circle's color. |
+| **entity** | `string` | *required* | Entity providing individual appliance power draw. |
+| **name** | `string` | `Car` / `Motorcycle` | Label displayed below the appliance circle. |
+| **icon** | `string` | dynamic | Center icon path. |
+| **color** | `string` | `#d0cc5b` \| `#964cb5` | Custom HEX color code. |
+| **color_icon** | `boolean` | `false` | Match the center icon to the appliance HEX color. |
+| **color_label** | `boolean` | `false` | Match the label text to the appliance HEX color. |
 | **unit_of_measurement** | `string` | dynamic | Custom unit to display in the circle. |
-| **inverted_animation** | `boolean` | `false` | Reverses the direction of the flow dots. |
-| **secondary_info** | `object` | | See [Secondary Info Configuration](#secondary-info-configuration). |
-| **display_zero** | `boolean` | `false` | Displays the device bubble even when consumption is `0` or unavailable. |
-| **display_zero_tolerance** | `number` | `0` | Automatically shows the bubble only when consumption is above this value. |
-| **display_zero_state** | `boolean` | `true` | Hides the state number when exactly `0`. |
-| **color_value** | `boolean` | `false` | Synchronizes the text value color with the circle's color. |
-| **decimals** | `number` | `0` | Number of decimal places. |
-| **calculate_flow_rate** | `boolean` | `false` | Scales the animation flow speed dynamically based on actual consumption for this device. |
-| **use_metadata** | `boolean` | `false` | Automatically extracts entity friendly name and icon metadata from HA settings instead of overriding them. |
-| **show_direction** | `boolean` | `false` | Show direction flow indicators/arrows next to individual load splines. |
+| **inverted_animation** | `boolean` | `false` | Reverse the travel direction of the flow bubbles. |
+| **secondary_info** | `object` | | Extra stats inside the circle. See [Secondary Info](#10-secondary-info-configuration-table). |
+| **display_zero** | `boolean` | `false` | Display the appliance bubble even when usage is 0W. |
+| **display_zero_tolerance** | `number` | `0` | Automatically hides bubble when power drops below this value. |
+| **display_zero_state** | `boolean` | `true` | Hides the state number when exactly 0. |
+| **color_value** | `boolean` | `false` | Match value numbers to the appliance HEX color. |
+| **decimals** | `number` | `0` | Decimal precision of the power value. |
+| **calculate_flow_rate** | `boolean` | `false` | Scales animation speed dynamically based on this appliance's draw. |
+| **use_metadata** | `boolean` | `false` | Extract friendly names and icons from Home Assistant automatically. |
+| **show_direction** | `boolean` | `false` | Renders small directional arrows along the connecting spline. |
 
----
-
-### Individual Auto-Discovery
-
-Smart automatic sensor discovery to scan active home appliances.
-
-| Name | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| **enable** | `boolean` | `false` | Enable automatic scanning of active power sensors. |
-| **max_devices** | `number` | `12` | Maximum number of discovered devices to display. |
-| **refresh_interval** | `number` | `30` | Interval in seconds between background sensor scans. |
-| **display_zero** | `boolean` | `false` | Show auto-discovered entities even when active load is 0W. |
-| **exclude** | `list` of `string` | `[]` | List of glob patterns (`*total*`, `sensor.bedroom_power`) to exclude from scans (highest precedence). |
-| **include** | `list` of `string` | `[]` | List of glob patterns (`sensor.living_room_tv_power`) to explicitly include in scans, overriding room-level exclusions. |
-| **exclude_keywords** | `list` of `string` | `["total", "sum", "group", "all"]` | List of keywords used to automatically filter out total/sum sensors from discovery. |
-| **exclude_rooms** | `list` of `string` | `[]` | List of Area/Room name or ID patterns (`Living Room`, `bedroom*`) to exclude from scans. |
-| **include_rooms** | `list` of `string` | `[]` | List of Area/Room name or ID patterns (`Kitchen`, `bedroom*`) to exclusively include in scans. |
-
-> [!IMPORTANT]
-> **Precedence and Overrides:**
-> 1. **Per-Entity Include (`include`)**: Explicitly included entities will **always be included**, bypassing any room-level exclusions (`exclude_rooms`).
-> 2. **Per-Entity Exclude (`exclude`)**: Explicitly excluded entities will **always be excluded**, bypassing any room-level inclusions (`include_rooms`).
-> 3. **Room Filters**: If not overridden, entities in rooms matching `exclude_rooms` are filtered out, and only entities in rooms matching `include_rooms` are kept.
-
----
-
-### Home Configuration
-
-| Name | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| **entity** | `string` | *required* | Entity ID providing home consumption (used for more-info click). |
-| **name** | `string` | `Home` | Label displayed below the circle. Supports automatic translation. |
-| **icon** | `string` | `mdi:home` | Custom icon path. |
-| **color_icon** | `boolean` \| `string`| `false` | Color home icon dynamically (`solar`, `grid`, `battery`, `true`). |
-| **color_value** | `boolean` \| `string`| `false` | Color home state text dynamically (`solar`, `grid`, `battery`, `true`). |
-| **secondary_info** | `object` | | See [Secondary Info Configuration](#secondary-info-configuration). |
-| **subtract_individual** | `boolean` | `false` | Subtracts the sum of all individual devices from the home consumption value. |
-| **override_state** | `boolean` | `false` | If true, displays the exact entity state directly instead of calculating home sum. |
-
----
-
-### Fossil Fuel Configuration
-
-| Name | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| **entity** | `string` | *required* | Entity ID providing grid fossil/low-carbon fuel percentage (0-100). |
-| **name** | `string` | `Low-carbon` | Label displayed below the circle. |
-| **icon** | `string` | `mdi:leaf` | Custom icon path. |
-| **color** | `string` | `#0f9d58` | Custom HEX color for circle border and line. |
-| **color_icon** | `boolean` | `false` | Color icon with configured color. |
-| **display_zero** | `boolean` | `true` | Display the fossil fuel bubble even when low-carbon percentage is 0. |
-| **display_zero_state** | `boolean` | `true` | Shows state numbers even when exactly 0. |
-| **state_type** | `string` | `power` | Options: `power` (displays raw grid low-carbon watts) or `percentage` (displays percent). |
-| **unit_white_space** | `boolean` | `true` | Adds whitespace between percentage value and `%`. |
-| **calculate_flow_rate** | `boolean` \| `number`| `false` | Set true to scale the speed of this line dynamically. |
-
----
-
-### Secondary Info Configuration
-
-Configure a second line of text (like EV charging status, battery health, temperature, or templates) inside bubbles.
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| **entity** | `string` | Entity ID providing secondary info values (required if template is not used). |
-| **unit_of_measurement** | `string` | Custom string unit of measurement. |
-| **icon** | `string` | Icon path to display next to the secondary info text. |
-| **unit_white_space** | `boolean` | Set false to remove whitespace before the unit. |
-| **display_zero** | `boolean` | Set true to display secondary info even when `0` or unavailable. |
-| **display_zero_tolerance** | `number` | Hides the info unless the value is strictly above this number. |
-| **decimals** | `number` | Decimals to round to. |
-| **template** | `string` | Home Assistant [Jinja2 Template](https://www.home-assistant.io/docs/configuration/templating/) string. Space is limited, so keep output concise. |
-| **accept_negative** | `boolean` | Default is false. If true, displays negative values. |
-| **sum_total** | `boolean` | (Solar bubble only) Sums the secondary info value with the main entity state. |
-| **tap_action** | `object` | Action triggered on click. See [Action Configuration](#action-configuration). |
-| **hold_action** | `object` | Action triggered on long press. |
-| **double_tap_action** | `object` | Action triggered on double click. |
-
-### Action Configuration
-
-Every primary bubble (**Grid, Solar, Battery, Home, and Individual Devices**) as well as all **Secondary Info** text blocks natively inherit Home Assistant action configurations. 
-
-This enables you to override default click behaviors with custom actions:
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| **tap_action** | `object` | Action triggered on standard click or tap. |
-| **hold_action** | `object` | Action triggered on holding/long-press. |
-| **double_tap_action** | `object` | Action triggered on double click or double tap. |
-
-If no custom action is configured, clicking an element falls back to opening the standard more-info dialog *only* if `clickable_entities: true` is configured.
-
-#### Action Object Specification
-
-Each action configuration block (`tap_action`, `hold_action`, `double_tap_action`) is defined using standard Home Assistant Lovelace action schemas:
-
-| Property | Type | Required | Description |
-| :--- | :--- | :---: | :--- |
-| **action** | `string` | **Yes** | Action type. Options: `more-info`, `navigate`, `url`, `call-service`, `none`, or `fire-dom-event`. |
-| **entity** | `string` | No | Overrides the target entity context for standard actions. |
-| **navigation_path** | `string` | No | Target path (e.g., `/lovelace/living-room`) when `action` is `navigate`. |
-| **url_path** | `string` | No | Target URL (e.g., `https://google.com`) when `action` is `url`. |
-| **service** | `string` | No | Service name to execute (e.g., `light.toggle`, `homeassistant.restart`) when `action` is `call-service`. |
-| **service_data** | `object` | No | Key-value service parameters when `action` is `call-service`. |
-| **target** | `object` | No | Targets specific areas, devices, or entities when `action` is `call-service`. |
-
-#### Action Configuration Examples
-
-##### 1. Call a Service (Toggle a smart switch)
-Triggered when double-tapping the individual car bubble:
+**Individual Appliance Example:**
 ```yaml
-type: custom:power-flow-card-extended
-entities:
-  individual:
-    - entity: sensor.ev_charging_power
-      name: Tesla Charger
-      color: "#388e3c"
-      double_tap_action:
-        action: call-service
-        service: switch.toggle
-        target:
-          entity_id: switch.tesla_charger_switch
-```
-
-##### 2. Navigate to another Dashboard
-Clicking the Solar bubble opens your dedicated solar analysis view:
-```yaml
-type: custom:power-flow-card-extended
-entities:
-  solar:
-    entity: sensor.solar_production
-    tap_action:
-      action: navigate
-      navigation_path: /lovelace-solar/production
-```
-
-##### 3. Custom Browser Mod Popup (fire-dom-event)
-Holding the home bubble triggers a custom browser-mod card popup:
-```yaml
-type: custom:power-flow-card-extended
-entities:
-  home:
-    entity: sensor.home_power
-    hold_action:
-      action: fire-dom-event
-      browser_mod:
-        service: browser_mod.popup
-        data:
-          title: Device Loads
-          content:
-            type: grid
-            cards:
-              - type: entity
-                entity: sensor.dryer_power
-              - type: entity
-                entity: sensor.ac_power
+individual:
+  - entity: sensor.refrigerator_power
+    name: Fridge
+    icon: mdi:fridge
+    color: "#1abc9c"
+    color_icon: true
+    calculate_flow_rate: true
 ```
 
 ---
 
-### Power Outage
-
-Control card behavior when grid connectivity is lost.
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| **entity** | `string` | Entity ID representing grid state (e.g. `binary_sensor.grid_connection`). |
-| **entity_generator** | `string` | Optional generator wattage sensor to show active standby generator flow. |
-| **state_alert** | `string` | State value representing outage (default is `on`). |
-| **icon_alert** | `string` | Custom outage grid icon. Defaults to `mdi:transmission-tower-off`. |
-| **label_alert** | `string` | Text displayed below Grid bubble during outage. |
-| **calculate_flow_rate** | `boolean` \| `number`| Scales flow rate of generator to home. |
-
----
-
-### Display Zero Lines Configuration
-
-Allows you to control the styling of flow lines when they are inactive.
-
-| Name | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| **mode** | `string` | `show` | Options: `show`, `hide`, `transparency`, `grey_out`, `custom`. |
-| **transparency** | `number` | `50` | Value from 0 (solid) to 100 (hidden) for transparency modes. |
-| **grey_color** | `string` \| `list` | | HEX value or RGB list (`[128,128,128]`) for inactive flow lines. |
-
----
-
-### Split Entities Configuration
-
-Used under `grid` or `battery` objects to track charge/discharge or import/export via two separate sensors:
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| **consumption** | `string` | Sensor entity for consumption/import/charging. |
-| **production** | `string` | Sensor entity for production/export/discharging. |
-
----
-
-### Color Object
-
-Used under `grid` or `battery` custom color declarations:
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| **production** | `string` | HEX color code for exports/discharging. |
-| **consumption** | `string` | HEX color code for imports/charging. |
-
----
-
-### Individual Auto-Discovery Table
-
+### 7. Individual Auto-Discovery Table
 Manages the automated background scanner that identifies and populates active power plugs.
 
 | Name | Type | Default | Description |
@@ -426,45 +370,233 @@ Manages the automated background scanner that identifies and populates active po
 | **custom_icons** | `object` | `{}` | Dictionary mapping of sensor pattern match to standard `mdi:` icons. |
 | **custom_colors** | `object` | `{}` | Dictionary mapping of sensor pattern match to HEX color codes. |
 
+**Auto-Discovery Example:**
+```yaml
+individual_auto_discovery:
+  enable: true
+  max_devices: 8
+  refresh_interval: 60
+  exclude:
+    - sensor.whole_house_power
+    - "*backup*"
+  exclude_keywords:
+    - "total"
+    - "all"
+```
+
+> [!TIP]
+> **Understanding `exclude` vs `exclude_keywords`:**
+> * **`exclude` (Glob Patterns & Specific IDs)**: Used for explicit user-level overrides. Use this to hide specific devices or entire classes of sensors using wildcards (e.g., `sensor.bedroom_ac_power` or `*backup*`).
+> * **`exclude_keywords` (Substring Discovery Rules)**: Controls the automated scanner's classification heuristic. It filters out aggregate or totalized group sensors (defaulting to `["total", "sum", "group", "all"]`). If a sensor's ID or friendly name contains any of these keywords, it is automatically skipped. The scanner includes built-in protection to prevent false positives (like matching the `sum` in `consumption`) and to keep light/fan groups even if they match keywords.
+
 ---
 
-### Action Configuration
+### 8. Home Configuration Table
+Controls the primary household load bubble that displays aggregate consumption.
 
-The card supports custom actions on circles and secondary info elements:
+| Name | Type | Default | Description |
+| :--- | :--- | :---: | :--- |
+| **entity** | `string` | *required* | Entity providing main home consumption. |
+| **name** | `string` | `Home` | Label displayed below the Home circle. |
+| **icon** | `string` | `mdi:home` | Center icon path. |
+| **color_icon** | `boolean` \| `string`| `false` | Color the home icon dynamically (`solar`, `grid`, `battery`, or `true`). |
+| **color_value** | `boolean` \| `string`| `false` | Color the home value dynamically (`solar`, `grid`, `battery`, or `true`). |
+| **secondary_info** | `object` | | See [Secondary Info](#10-secondary-info-configuration-table). |
+| **subtract_individual** | `boolean` | `false` | Subtract the sum of all individual devices from the home consumption display value. |
+| **override_state** | `boolean` | `false` | Displays the exact entity state directly instead of calculating home sum. |
+
+**Home Example:**
+```yaml
+home:
+  entity: sensor.home_power
+  name: Home Load
+  subtract_individual: true
+  color_icon: solar
+```
+
+---
+
+### 9. Fossil Fuel Configuration Table
+Tracks low-carbon vs. high-carbon grid makeup, displaying clean energy stats.
+
+| Name | Type | Default | Description |
+| :--- | :--- | :---: | :--- |
+| **entity** | `string` | *required* | Entity providing clean/fossil percentage (0-100). |
+| **name** | `string` | `Low-carbon` | Label displayed below the clean energy circle. |
+| **icon** | `string` | `mdi:leaf` | Center icon path. |
+| **color** | `string` | `#0f9d58` | Custom HEX color code for borders and lines. |
+| **color_icon** | `boolean` | `false` | Match the center icon color to configured HEX color. |
+| **display_zero** | `boolean` | `true` | Display the clean energy bubble even when low-carbon percentage is 0. |
+| **display_zero_state** | `boolean` | `true` | Display state values when exactly 0. |
+| **state_type** | `string` | `power` | Options: `power` (displays clean power in Watts) or `percentage` (displays percent). |
+| **unit_white_space** | `boolean` | `true` | Add a space before the unit percentage symbol. |
+| **calculate_flow_rate** | `boolean` \| `number`| `false` | Scale animation bubble speed dynamically. |
+
+**Fossil Fuel Example:**
+```yaml
+fossil_fuel_percentage:
+  entity: sensor.grid_fossil_fuel_percentage
+  name: Clean Grid
+  color: "#2ecc71"
+  state_type: percentage
+  calculate_flow_rate: true
+```
+
+---
+
+### 10. Secondary Info Configuration Table
+Maps additional stats, battery statuses, or templates inside circle boundaries.
 
 | Name | Type | Description |
 | :--- | :--- | :--- |
-| **action** | `string` | Options: `more-info`, `navigate`, `url`, `call-service`, `none`. |
-| **navigation_path** | `string` | Lovelace dashboard path for `navigate` action. |
-| **url_path** | `string` | External URL path for `url` action. |
-| **service** | `string` | Home Assistant service name for `call-service`. |
-| **service_data** | `object` | Action parameters or payload. |
+| **entity** | `string` | Entity providing the secondary value (required if template is not used). |
+| **unit_of_measurement** | `string` | Custom text unit appended to the state value. |
+| **icon** | `string` | Small icon next to the secondary text. |
+| **unit_white_space** | `boolean` | Set false to remove the spacing before the unit. |
+| **display_zero** | `boolean` | Display secondary stats even when 0 or unavailable. |
+| **display_zero_tolerance** | `number` | Hides info unless the value exceeds this number. |
+| **decimals** | `number` | Decimal rounding precision. |
+| **template** | `string` | Home Assistant Jinja2 template string (keep output text short). |
+| **accept_negative** | `boolean` | Set true to show negative sensor values. |
+| **sum_total** | `boolean` | (Solar bubble only) Sums secondary values with primary solar output. |
+| **tap_action** | `object` | Action on click. See [Actions](#15-action-configuration-table) below. |
+| **hold_action** | `object` | Action on long-press. |
+| **double_tap_action** | `object` | Action on double-click. |
+
+**Secondary Info Example:**
+```yaml
+secondary_info:
+  entity: sensor.battery_temperature
+  unit_of_measurement: °C
+  decimals: 1
+  icon: mdi:thermometer
+```
 
 ---
 
-## 🎛️ Flow Formula Models
+### 11. Split Entities Configuration
+Used under `grid` or `battery` objects if you import/export or charge/discharge via separate sensors:
 
-To tune the velocity of your flow bubbles, add these variables at the root of your Lovelace card config:
+| Name | Type | Description |
+| :--- | :--- | :--- |
+| **consumption** | `string` | Sensor for imports or charging. |
+| **production** | `string` | Sensor for exports or discharging. |
+
+**Split Entities Example:**
+```yaml
+grid:
+  entity:
+    consumption: sensor.grid_power_import
+    production: sensor.grid_power_export
+```
+
+---
+
+### 12. Color Object Table
+Defines separate import/export or charging/discharging styling.
+
+| Name | Type | Description |
+| :--- | :--- | :--- |
+| **production** | `string` | HEX code for exports or discharging state. |
+| **consumption** | `string` | HEX code for imports or charging state. |
+
+**Color Object Example:**
+```yaml
+color:
+  production: "#74b9ff"
+  consumption: "#ff7675"
+```
+
+---
+
+### 13. Display Zero Lines Configuration
+Controls styling and visibility of paths during inactive periods.
+
+| Name | Type | Default | Description |
+| :--- | :--- | :---: | :--- |
+| **mode** | `string` | `show` | Options: `show`, `hide`, `transparency`, `grey_out`, `custom`. |
+| **transparency** | `number` | `50` | Opacity percent from 0 (solid) to 100 (hidden). |
+| **grey_color** | `string` \| `list` | | HEX value or RGB list (`[128,128,128]`) for inactive paths. |
+
+**Zero Lines Example:**
+```yaml
+display_zero_lines:
+  mode: transparency
+  transparency: 70
+```
+
+---
+
+### 14. Power Outage Configuration
+Triggers custom outage styles and generator flow visuals when grid connection fails.
+
+| Name | Type | Description |
+| :--- | :--- | :--- |
+| **entity** | `string` | Grid status tracking entity (e.g. `binary_sensor.grid_active`). |
+| **entity_generator** | `string` | Backup generator wattage sensor showing secondary load flows. |
+| **state_alert** | `string` | State value representing an outage (default is `on`). |
+| **icon_alert** | `string` | Outage grid icon path (defaults to `mdi:transmission-tower-off`). |
+| **label_alert** | `string` | Warning text displayed below the grid bubble during outage. |
+| **calculate_flow_rate** | `boolean` \| `number`| Scales animation speed of the generator path. |
+
+**Power Outage Example:**
+```yaml
+power_outage:
+  entity: binary_sensor.grid_status
+  state_alert: "offline"
+  label_alert: "BACKUP GENERATOR RUNNING"
+  entity_generator: sensor.generator_power_watts
+```
+
+---
+
+### 15. Action Configuration Table
+Standardizes click, hold, and double-tap actions using standard Home Assistant Lovelace action schemas.
+
+| Property | Type | Required | Description |
+| :--- | :--- | :---: | :--- |
+| **action** | `string` | **Yes** | Action type. Options: `more-info`, `navigate`, `url`, `call-service`, `none`, or `fire-dom-event`. |
+| **entity** | `string` | No | Overrides target entity context for standard actions. |
+| **navigation_path** | `string` | No | Target path when `action` is `navigate`. |
+| **url_path** | `string` | No | Target URL when `action` is `url`. |
+| **service** | `string` | No | Service name to execute when `action` is `call-service`. |
+| **service_data** | `object` | No | Key-value service parameters. |
+| **target** | `object` | No | Target area, device, or entity. |
+
+**Actions Example:**
+```yaml
+tap_action:
+  action: navigate
+  navigation_path: /lovelace/kitchen
+double_tap_action:
+  action: call-service
+  service: light.toggle
+  target:
+    entity_id: light.kitchen_lights
+```
+
+---
+
+## 🎛️ Flow Velocity Models
+
+Tweak how fast energy bubble animation dots travel by adjusting these root variables:
 
 ```yaml
-# Example absolute speed customization:
 use_new_flow_rate_model: true
-min_flow_rate: 1            # 1 second to travel line (fastest)
-max_flow_rate: 6            # 6 seconds to travel line (slowest)
-min_expected_power: 10      # Standby power loads (lowest speed)
+min_flow_rate: 1            # 1 second to travel line (fastest speed)
+max_flow_rate: 6            # 6 seconds to travel line (slowest speed)
+min_expected_power: 10      # Standby power loads (lowest speed threshold)
 max_expected_power: 1000    # Velocity caps out at 1000W
 ```
 
 ### 1. Default Flow Model (Relative)
-Dot travel velocity is calculated in relation to the overall total power circulating throughout the card.
-
+Dot velocity scales relative to the total combined power active across the entire card.
 ```js
 max_flow_rate - (value / totalLines) * (max_flow_rate - min_flow_rate);
 ```
 
 ### 2. New Flow Model (Absolute)
-Dot travel velocity is calculated absolutely for each individual line independent of others, making it highly intuitive to judge exact load levels by visual speed.
-
+Dot velocity scales absolutely for each path independent of others. Highly intuitive for judging exact load sizes visually.
 ```js
 if (value > max_expected_power) return min_flow_rate;
 return ((value - min_expected_power) * (min_flow_rate - max_flow_rate)) / (max_expected_power - min_expected_power) + max_flow_rate;
@@ -472,12 +604,12 @@ return ((value - min_expected_power) * (min_flow_rate - max_flow_rate)) / (max_e
 
 ---
 
-## 🛠️ Installation & Resources Setup
+## 🛠️ Installation & Setup
 
-1. Copy the compiled bundle `power-flow-card-extended.js` to your Home Assistant config's local folder:
+1. Copy the compiled bundle `power-flow-card-extended.js` to your Home Assistant config local directory:
    ```bash
    \\<your-ha-ip>\config\www\power-flow-card-extended.js
    ```
-2. In Home Assistant, register the card as a Lovelace resource:
+2. Register the module as a Lovelace resource in your Home Assistant configuration:
    * **URL:** `/local/power-flow-card-extended.js?v=4.17`
    * **Resource Type:** `JavaScript Module`
