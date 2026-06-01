@@ -54,6 +54,39 @@ You can install this card either via HACS (recommended) or manually.
 
 ---
 
+
+
+## 🛠️ Installation & Setup
+
+You can install this card either via HACS (recommended) or manually.
+
+### Option 1: Via HACS (Home Assistant Community Store)
+
+1. Open **HACS** in your Home Assistant instance.
+2. Click the three dots in the top-right corner and select **Custom repositories**.
+3. Add the following repository URL and select **Lovelace** as the category:
+   ```
+   https://github.com/acenuke/power-flow-card-extended
+   ```
+4. Click **Add**.
+5. Find **Power Flow Card Extended** in the HACS dashboard and click **Download**.
+6. Refresh your browser or reload Lovelace resources.
+
+### Option 2: Manual Installation
+
+1. Download the compiled bundle `power-flow-card-extended.js` from the [releases page](https://github.com/acenuke/power-flow-card-extended/releases).
+2. Copy `power-flow-card-extended.js` to your Home Assistant config directory under `www/`:
+   ```bash
+   \\<your-ha-ip>\config\www\power-flow-card-extended.js
+   ```
+3. Register the module as a Lovelace resource in your Home Assistant configuration:
+   * **URL:** `/local/power-flow-card-extended.js?v=4.17`
+   * **Resource Type:** `JavaScript Module`
+
+---
+
+
+
 ## ✨ Extended Layout & Features
 
 Building on top of the original power-flow-card-plus, this extended version introduces:
@@ -372,10 +405,10 @@ Below are descriptions and options for every configuration table, alongside dire
 * [14. Power Outage Configuration](#14-power-outage-configuration)
 * [15. Action Configuration Table](#15-action-configuration-table)
 
----
+Below are descriptions and options for every configuration table, alongside direct usage examples.
 
 ### 1. Card Options Table
-These settings configure the core card behavior, layout options, sizing, and global visual configurations.
+These settings configure the core card behavior, layout options, sizing, and decimal rounding.
 
 | Name | Type | Default | Description |
 | :--- | :--- | :---: | :--- |
@@ -406,26 +439,23 @@ These settings configure the core card behavior, layout options, sizing, and glo
 | **allow_layout_break** | `boolean` | `false` | Always force up to 4 devices to render even when screen space is restricted. |
 | **disable_dots** | `boolean` | `false` | Disables moving flow bubbles entirely. |
 | **no_labels** | `boolean` | `false` | Hides text labels below bubbles. |
-| **enable_glow_master** | `boolean` | `true` | Root master toggle to completely enable/disable HSL load aura glowing around active circles. |
-| **enable_state_animations_master** | `boolean` | `true` | Root master toggle for all dynamic entity animations (solar icon spinning, battery/grid breathing). |
-| **enable_liquid_splines_master** | `boolean` | `true` | Root master toggle for flowing spline particle bubble paths. |
-| **glow_master_toggle** | `boolean` | `true` | Compatibility toggle for fallback glow effects rendering. |
-| **glow_low_threshold** | `number` | `150` | Default lower wattage limit beneath which standby glow behavior is used. |
-| **glow_high_threshold** | `number` | `2000` | Default upper wattage limit above which peak load warning pulse is used. |
-| **glow_low_color** | `string` | | HEX/RGB or theme variable color for standby low-consumption glow. |
-| **glow_high_color** | `string` | `#ef5350` | HEX/RGB or theme variable color for peak alert high-consumption glow. |
 
 **Card Options Example:**
 ```yaml
+# Core card type definition
 type: custom:power-flow-card-extended
+# Renders auto-discovered/individual appliances in columns on the right side
 layout: left-to-right
+# Enable opening Home Assistant more-info popup upon tapping the circles
 clickable_entities: true
+# Round kilowatt (kW) values to two decimal digits
+kilo_decimals: 2
+# Scale speed absolutely based on actual watt readings rather than relative sum
 use_new_flow_rate_model: true
-enable_glow_master: true
-glow_low_threshold: 200
-glow_high_threshold: 2500
-glow_low_color: "var(--primary-color)"
-glow_high_color: "#ef5350"
+# Animation bubbles travel along paths in minimum of 2 seconds (high loads)
+min_flow_rate: 2
+# Animation bubbles travel along paths in maximum of 8 seconds (standby loads)
+max_flow_rate: 8
 ```
 
 [⬆️ Back to Table of Contents](#-detailed-configuration-reference)
@@ -444,6 +474,19 @@ Configures which core energy components (solar, battery, grid, auto-discovery) a
 | **individual_auto_discovery** | `object` | Automated appliance discovery options. See [Auto-Discovery](#7-individual-auto-discovery-table). |
 | **home** | `object` | Home load options. See [Home Configuration](#8-home-configuration-table). |
 | **fossil_fuel_percentage**| `object` | Grid low-carbon percentage options. See [Fossil Fuel Configuration](#9-fossil-fuel-configuration-table). |
+
+**Entities Example:**
+```yaml
+entities:
+  # The utility grid connection sensor
+  grid: { entity: sensor.grid_power }
+  # The solar PV system production sensor
+  solar: { entity: sensor.solar_power }
+  # The aggregate household consumption sensor
+  home: { entity: sensor.home_power }
+```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -464,24 +507,22 @@ Handles the power import/export states, color styling, outages, and voltage stat
 | **power_outage** | `object` | | Outage tracking and warning triggers. See [Power Outage](#14-power-outage-configuration) below. |
 | **color_value** | `boolean` | `true` | If false, power numbers remain in primary text color. |
 | **invert_state** | `boolean` | `false` | Reverses the +/- sign values and corresponding flow directions. |
-| **use_metadata** | `boolean` | `false` | Automatically extract friendly names and icon pathways from Home Assistant state attributes. |
-| **enable_glow** | `boolean` | `true` | Enable outer glowing halo for the grid bubble. |
-| **enable_animations** | `boolean` | `true` | Enable dynamic state-proportional breathing ring animations on grid connection lines. |
-| **glow_low_threshold** | `number` | `150` | Local low-power glow threshold override (in Watts). |
-| **glow_high_threshold** | `number` | `2000` | Local high-power alert glow threshold override (in Watts). |
-| **glow_low_color** | `string` | | Local low-power glow color override (HEX/RGB or CSS variable). |
-| **glow_high_color** | `string` | `#ef5350` | Local high-power alert glow color override. |
 
 **Grid Example:**
 ```yaml
 grid:
+  # Power sensor (positive for import, negative for export)
   entity: sensor.grid_power
-  name: Utility Grid
+  # Custom label displayed beneath the grid circle
+  name: Grid Power
+  # Dynamically switch the circle border color based on import vs export
   color_circle: color_dynamically
+  # Dynamically switch the center icon color based on import vs export
   color_icon: color_dynamically
-  enable_glow: true
-  glow_high_threshold: 3000
-  glow_high_color: "#ef5350"
+  # Display grid line voltage inside the bubble as secondary information
+  secondary_info:
+    entity: sensor.grid_voltage
+    unit_of_measurement: V
 ```
 
 [⬆️ Back to Table of Contents](#-detailed-configuration-reference)
@@ -503,23 +544,22 @@ Handles solar production tracking, dynamic panel icons, and solar peak tracking.
 | **display_zero** | `boolean` | `true` | Display the solar bubble even when production is 0W. |
 | **display_zero_state** | `boolean` | `true` | If false, hides the state number when exactly `0`. |
 | **invert_state** | `boolean` | `false` | Inverts negative solar readings to positive (treats negative as 0). |
-| **use_metadata** | `boolean` | `false` | Extract entity name and icon dynamically from Home Assistant registry. |
-| **enable_glow** | `boolean` | `true` | Enable outer glowing yellow halo for the solar circle. |
-| **enable_animations** | `boolean` | `true` | Enable dynamic solar icon rotation speed proportional to solar output wattage. |
-| **glow_low_threshold** | `number` | `150` | Local low-power glow threshold override (in Watts). |
-| **glow_high_threshold** | `number` | `2000` | Local high-power alert glow threshold override (in Watts). |
-| **glow_low_color** | `string` | | Local low-power glow color override (HEX/RGB or CSS variable). |
-| **glow_high_color** | `string` | `#ef5350` | Local high-power alert glow color override. |
 
 **Solar Example:**
 ```yaml
 solar:
+  # Real-time solar production entity ID
   entity: sensor.solar_production
-  name: Photovoltaics
+  # Label displayed beneath the solar circle
+  name: Solar PV
+  # Custom HEX color for the solar circle border, lines, and text
   color: "#f1c40f"
+  # Force the center SVG solar icon to match the yellow theme color
   color_icon: true
-  enable_glow: true
-  enable_animations: true
+  # Display total daily accumulated solar generation inside the bubble
+  secondary_info:
+    entity: sensor.solar_today_kwh
+    unit_of_measurement: kWh
 ```
 
 [⬆️ Back to Table of Contents](#-detailed-configuration-reference)
@@ -545,24 +585,20 @@ Tracks battery power charge/discharge states, charging percentages (SoC), and br
 | **color_circle** | `string` | `consumption` | Options: `color_dynamically`, `production`, `consumption`. |
 | **color_value** | `boolean` | `true` | Match power values to flow state color. |
 | **invert_state** | `boolean` | `false` | Reverses charge/discharge flow directions and positive/negative values. |
-| **use_metadata** | `boolean` | `false` | Extract battery label and icon dynamically from Home Assistant. |
-| **show_state_of_charge** | `boolean` | `true` | Toggle the display of the SoC percentage value. |
-| **enable_glow** | `boolean` | `true` | Enable outer glowing aura for the battery bubble. |
-| **enable_animations** | `boolean` | `true` | Enable charge/discharge breathing outer rings (pulses match capacity and flow rate). |
-| **glow_low_threshold** | `number` | `150` | Local low-power glow threshold override (in Watts). |
-| **glow_high_threshold** | `number` | `2000` | Local high-power alert glow threshold override (in Watts). |
-| **glow_low_color** | `string` | | Local low-power glow color override (HEX/RGB or CSS variable). |
-| **glow_high_color** | `string` | `#ef5350` | Local high-power alert glow color override. |
 
 **Battery Example:**
 ```yaml
 battery:
+  # Battery power draw sensor (positive for charge, negative for discharge)
   entity: sensor.battery_power
-  state_of_charge: sensor.battery_soc
+  # State of charge (SoC) sensor ID providing percentage (0-100)
+  state_of_charge: sensor.battery_percentage
+  # Custom colors mapping consumption (charging) and production (discharging)
+  color:
+    consumption: "#2ecc71" # Green charging color
+    production: "#3498db" # Blue discharging color
+  # Border circle dynamically inherits the green/blue state color
   color_circle: color_dynamically
-  enable_glow: true
-  enable_animations: true
-  glow_high_threshold: 4000
 ```
 
 [⬆️ Back to Table of Contents](#-detailed-configuration-reference)
@@ -591,12 +627,24 @@ Configures explicit individual appliances that occupy custom bubbles inside the 
 | **calculate_flow_rate** | `boolean` | `false` | Scales animation speed dynamically based on this appliance's draw. |
 | **use_metadata** | `boolean` | `false` | Extract friendly names and icons from Home Assistant automatically. |
 | **show_direction** | `boolean` | `false` | Renders small directional arrows along the connecting spline. |
-| **enable_glow** | `boolean` | `true` | Enable outer glowing aura specifically for this appliance bubble. |
-| **enable_animations** | `boolean` | `true` | Enable calm slow breathing pulse animation specifically on this node when active. |
-| **glow_low_threshold** | `number` | `150` | Local low-power glow threshold override (in Watts). |
-| **glow_high_threshold** | `number` | `2000` | Local high-power alert glow threshold override (in Watts). |
-| **glow_low_color** | `string` | | Local low-power glow color override. |
-| **glow_high_color** | `string` | `#ef5350` | Local high-power alert glow color override. |
+
+**Individual Appliance Example:**
+```yaml
+individual:
+  - entity: sensor.refrigerator_power
+    # Label displayed under the appliance bubble
+    name: Fridge
+    # Icon rendered in the center of the bubble
+    icon: mdi:fridge
+    # Custom color theme for this device
+    color: "#1abc9c"
+    # Enable matching icon color to the circle theme color
+    color_icon: true
+    # Scale flow bubble velocity dynamically based on actual refrigerator draw
+    calculate_flow_rate: true
+```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -614,18 +662,75 @@ Manages the automated background scanner that identifies and populates active po
 | **exclude_keywords** | `list` of `string` | `["total", "sum", "group", "all"]` | List of keywords used to automatically filter out total/sum sensors from discovery. |
 | **exclude_rooms** | `list` of `string` | `[]` | List of Area/Room name or ID patterns (`Living Room`, `bedroom*`) to exclude from scans. |
 | **include_rooms** | `list` of `string` | `[]` | List of Area/Room name or ID patterns (`Kitchen`, `bedroom*`) to exclusively include in scans. |
-| **exclude_device_classes** | `list` of `string` | `[]` | Ignore discovered devices belonging to specific device classes (e.g., `battery`). |
-| **include_device_classes** | `list` of `string` | `[]` | Restrict discovery only to sensors belonging to these specific classes. |
-| **strip_patterns** | `list` of `string` | `[]` | Suffix/prefix regex or text patterns (e.g. ` Smart Plug`, `/_power$/i`) to strip from discovered names. |
-| **rename_rules** | `object` | `{}` | Hardcode friendly name overrides for discovered entity IDs or glob wildcards. |
-| **custom_icons** | `object` | `{}` | Assign icons dynamically to discovered devices matching glob wildcards. |
-| **custom_colors** | `object` | `{}` | Assign colors dynamically to discovered devices matching glob wildcards. |
-| **enable_glow** | `boolean` | `true` | Enable subtle ambient glow effects around discovered appliance circles. |
-| **enable_animations** | `boolean` | `true` | Enable particle flow bubble animations for discovered appliance connection lines. |
-| **glow_low_threshold** | `number` | `50` | Power threshold (Watts) where low-intensity glow colors begin scaling. |
-| **glow_high_threshold** | `number` | `1000` | Power threshold (Watts) where maximum-intensity glow colors cap out. |
-| **glow_low_color** | `string` | `#00b894` | Custom ambient glow color at low power levels. |
-| **glow_high_color** | `string` | `#d63031` | Custom ambient glow color at high power levels. |
+
+**Auto-Discovery Example:**
+```yaml
+individual_auto_discovery:
+  # Enable automatic scanning of active power sensors and plugs
+  enable: true
+  # Maximum number of discovered devices to place on the card layout (up to 12)
+  max_devices: 12
+  # Rescan entity states for active status updates every 30 seconds
+  refresh_interval: 30
+  # Do not display discovered smart plugs if their real-time load is 0W
+  display_zero: false
+  # Specific list of sensors or glob patterns to explicitly exclude from discovery
+  exclude:
+    - "*total*"
+    - sensor.bedroom_air_conditioner_power
+  # Explicitly include specific sensors, overriding room-level exclusions
+  include:
+    - sensor.living_room_tv_power
+  # Automated filters to skip aggregate or totalized group sensors from discovery
+  exclude_keywords:
+    - "total"
+    - "sum"
+    - "group"
+    - "all"
+  # Exclude entire Areas or Rooms from power sensor auto-discovery
+  exclude_rooms:
+    - "Guest Room"
+  # Exclusively include sensors belonging to these specific Rooms/Areas
+  include_rooms:
+    - "Living Room"
+    - "Kitchen"
+  # Ignore discovered devices belonging to specific device classes
+  exclude_device_classes:
+    - "battery"
+  # Restrict discovery only to sensors belonging to these specific classes
+  include_device_classes:
+    - "power"
+  # Regex pattern to strip text suffixes or cleanup friendly names automatically
+  strip_patterns:
+    - "/_power$/i"
+    - " Smart Plug"
+  # Hardcode custom name overrides for discovered entity IDs
+  rename_rules:
+    sensor.living_room_tv_power: "Living Room TV"
+    "*refrigerator*": "Fridge"
+  # Assign custom icons dynamically to discovered devices matching search globs
+  custom_icons:
+    "*refrigerator*": "mdi:fridge"
+    "*tv*": "mdi:television"
+  # Assign custom colors dynamically to discovered devices matching search globs
+  custom_colors:
+    "*refrigerator*": "#1abc9c"
+    "*tv*": "#3498db"
+  # Enable subtle ambient glow effects around auto-discovered appliance circles
+  enable_glow: true
+  # Enable particle flow bubble animations for discovered appliance connection lines
+  enable_animations: true
+  # Power threshold (Watts) where low-intensity glow colors begin scaling
+  glow_low_threshold: 50
+  # Power threshold (Watts) where maximum-intensity glow colors cap out
+  glow_high_threshold: 1000
+  # Custom ambient glow color at low power levels
+  glow_low_color: "#00b894"
+  # Custom ambient glow color at high power levels
+  glow_high_color: "#d63031"
+```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 > [!IMPORTANT]
 > **Precedence and Overrides:**
@@ -648,20 +753,26 @@ Controls the primary household load bubble that displays aggregate consumption.
 | **entity** | `string` | *required* | Entity providing main home consumption. |
 | **name** | `string` | `Home` | Label displayed below the Home circle. |
 | **icon** | `string` | `mdi:home` | Center icon path. |
-| **color_icon** | `boolean` \| `string`| `false` | Color the home icon dynamically (`solar`, `grid`, `battery`, or `true` which maps to `color_dynamically`). |
-| **color_value** | `boolean` \| `string`| `false` | Color the home value dynamically (`solar`, `grid`, `battery`, or `true` which maps to `color_dynamically`). |
+| **color_icon** | `boolean` \| `string`| `false` | Color the home icon dynamically (`solar`, `grid`, `battery`, or `true`). |
+| **color_value** | `boolean` \| `string`| `false` | Color the home value dynamically (`solar`, `grid`, `battery`, or `true`). |
 | **secondary_info** | `object` | | See [Secondary Info](#10-secondary-info-configuration-table). |
 | **subtract_individual** | `boolean` | `false` | Subtract the sum of all individual devices from the home consumption display value. |
 | **override_state** | `boolean` | `false` | Displays the exact entity state directly instead of calculating home sum. |
-| **use_metadata** | `boolean` | `false` | Automatically extract friendly names and icon pathways from Home Assistant state attributes. |
-| **hide** | `boolean` | `false` | Completely hide the home load bubble from rendering. |
-| **enable_glow** | `boolean` | `true` | Enable outer glowing halo for the home bubble. |
-| **enable_animations** | `boolean` | `true` | Enable calm breathing animation on the Home node when active. |
-| **circle_animation** | `boolean` | `true` | Toggle the outer circle breathing ring outline animation. |
-| **glow_low_threshold** | `number` | `150` | Local low-power glow threshold override (in Watts). |
-| **glow_high_threshold** | `number` | `2000` | Local high-power alert glow threshold override (in Watts). |
-| **glow_low_color** | `string` | | Local low-power glow color override (HEX/RGB or CSS variable). |
-| **glow_high_color** | `string` | `#ef5350` | Local high-power alert glow color override. |
+
+**Home Example:**
+```yaml
+home:
+  # Main home consumption power entity ID (used for more-info popup)
+  entity: sensor.home_power
+  # Label displayed under the home circle
+  name: Home Load
+  # Subtracts the sum of all individual devices from this displayed bubble total
+  subtract_individual: true
+  # Sets the home icon color dynamically based on its largest energy source
+  color_icon: solar
+```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -680,7 +791,23 @@ Tracks low-carbon vs. high-carbon grid makeup, displaying clean energy stats.
 | **state_type** | `string` | `power` | Options: `power` (displays clean power in Watts) or `percentage` (displays percent). |
 | **unit_white_space** | `boolean` | `true` | Add a space before the unit percentage symbol. |
 | **calculate_flow_rate** | `boolean` \| `number`| `false` | Scale animation bubble speed dynamically. |
-| **use_metadata** | `boolean` | `false` | Extract friendly name and icon automatically. |
+
+**Fossil Fuel Example:**
+```yaml
+fossil_fuel_percentage:
+  # Entity providing clean/low-carbon fuel percentage (0-100)
+  entity: sensor.grid_fossil_fuel_percentage
+  # Custom label displayed below the clean energy circle
+  name: Clean Grid
+  # Custom HEX color for the circle border and connection line
+  color: "#2ecc71"
+  # Display the state value as a percentage (e.g. 45%) instead of Watts
+  state_type: percentage
+  # Scale flow speed dynamically based on the percentage value
+  calculate_flow_rate: true
+```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -703,6 +830,21 @@ Maps additional stats, battery statuses, or templates inside circle boundaries.
 | **hold_action** | `object` | Action on long-press. |
 | **double_tap_action** | `object` | Action on double-click. |
 
+**Secondary Info Example:**
+```yaml
+secondary_info:
+  # Entity providing the secondary value to render
+  entity: sensor.battery_temperature
+  # Text unit appended to the state value
+  unit_of_measurement: °C
+  # Decimal rounding precision
+  decimals: 1
+  # Small icon next to the secondary text
+  icon: mdi:thermometer
+```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
+
 ---
 
 ### 11. Split Entities Configuration
@@ -712,6 +854,18 @@ Used under `grid` or `battery` objects if you import/export or charge/discharge 
 | :--- | :--- | :--- |
 | **consumption** | `string` | Sensor for imports or charging. |
 | **production** | `string` | Sensor for exports or discharging. |
+
+**Split Entities Example:**
+```yaml
+grid:
+  entity:
+    # Sensor entity tracking imports (consumption from grid)
+    consumption: sensor.grid_power_import
+    # Sensor entity tracking exports (production returned to grid)
+    production: sensor.grid_power_export
+```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -723,6 +877,17 @@ Defines separate import/export or charging/discharging styling.
 | **production** | `string` | HEX code for exports or discharging state. |
 | **consumption** | `string` | HEX code for imports or charging state. |
 
+**Color Object Example:**
+```yaml
+color:
+  # HEX color code for exports or discharging state
+  production: "#74b9ff"
+  # HEX color code for imports or charging state
+  consumption: "#ff7675"
+```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
+
 ---
 
 ### 13. Display Zero Lines Configuration
@@ -733,6 +898,17 @@ Controls styling and visibility of paths during inactive periods.
 | **mode** | `string` | `show` | Options: `show`, `hide`, `transparency`, `grey_out`, `custom`. |
 | **transparency** | `number` | `50` | Opacity percent from 0 (solid) to 100 (hidden). |
 | **grey_color** | `string` \| `list` | | HEX value or RGB list (`[128,128,128]`) for inactive paths. |
+
+**Zero Lines Example:**
+```yaml
+display_zero_lines:
+  # Mode of rendering inactive flow lines (transparency, show, hide, etc.)
+  mode: transparency
+  # Transparency percentage from 0 (solid) to 100 (hidden) for inactive lines
+  transparency: 70
+```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -748,6 +924,21 @@ Triggers custom outage styles and generator flow visuals when grid connection fa
 | **label_alert** | `string` | Warning text displayed below the grid bubble during outage. |
 | **calculate_flow_rate** | `boolean` \| `number`| Scales animation speed of the generator path. |
 
+**Power Outage Example:**
+```yaml
+power_outage:
+  # Binary sensor entity tracking grid status
+  entity: binary_sensor.grid_status
+  # State value that indicates a power outage occurred
+  state_alert: "offline"
+  # Custom warning label displayed below the grid bubble during outage
+  label_alert: "BACKUP GENERATOR RUNNING"
+  # Standby generator wattage sensor showing secondary load flows to home
+  entity_generator: sensor.generator_power_watts
+```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
+
 ---
 
 ### 15. Action Configuration Table
@@ -762,6 +953,22 @@ Standardizes click, hold, and double-tap actions using standard Home Assistant L
 | **service** | `string` | No | Service name to execute when `action` is `call-service`. |
 | **service_data** | `object` | No | Key-value service parameters. |
 | **target** | `object` | No | Target area, device, or entity. |
+
+**Actions Example:**
+```yaml
+# Triggered when single-tapping the circle/label
+tap_action:
+  action: navigate
+  navigation_path: /lovelace/kitchen
+# Triggered when double-tapping the circle/label
+double_tap_action:
+  action: call-service
+  service: light.toggle
+  target:
+    entity_id: light.kitchen_lights
+```
+
+[⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
 ---
 
@@ -793,3 +1000,5 @@ return ((value - min_expected_power) * (min_flow_rate - max_flow_rate)) / (max_e
 ```
 
 [⬆️ Back to Table of Contents](#-detailed-configuration-reference)
+
+---
