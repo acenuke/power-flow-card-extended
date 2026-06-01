@@ -14,7 +14,7 @@ An enhanced, high-performance custom Lovelace card for Home Assistant power flow
 
 ## ✨ Extended Layout & Enhancements
 
-Building on top of the original power-flow-card-plus, the **Extended** version introduces:
+Building on top of the original energy card, the **Extended** version introduces:
 
 * **↔️ Extended Horizontal Layout (`layout: left-to-right`):** Places auto-discovered and custom individual entities side-by-side in structured, beautifully aligned columns on the right.
 * **🌈 Fully Synchronized Colors:** Circle borders, icons, and values of individual devices automatically inherit and render in their configured or dynamically assigned colors instead of falling back to default white/primary text.
@@ -209,8 +209,17 @@ Smart automatic sensor discovery to scan active home appliances.
 | **max_devices** | `number` | `12` | Maximum number of discovered devices to display. |
 | **refresh_interval** | `number` | `30` | Interval in seconds between background sensor scans. |
 | **display_zero** | `boolean` | `false` | Show auto-discovered entities even when active load is 0W. |
-| **exclude** | `list` of `string` | `[]` | List of glob patterns (`*total*`, `sensor.bedroom_power`) to exclude from scans. |
+| **exclude** | `list` of `string` | `[]` | List of glob patterns (`*total*`, `sensor.bedroom_power`) to exclude from scans (highest precedence). |
+| **include** | `list` of `string` | `[]` | List of glob patterns (`sensor.living_room_tv_power`) to explicitly include in scans, overriding room-level exclusions. |
 | **exclude_keywords** | `list` of `string` | `["total", "sum", "group", "all"]` | List of keywords used to automatically filter out total/sum sensors from discovery. |
+| **exclude_rooms** | `list` of `string` | `[]` | List of Area/Room name or ID patterns (`Living Room`, `bedroom*`) to exclude from scans. |
+| **include_rooms** | `list` of `string` | `[]` | List of Area/Room name or ID patterns (`Kitchen`, `bedroom*`) to exclusively include in scans. |
+
+> [!IMPORTANT]
+> **Precedence and Overrides:**
+> 1. **Per-Entity Include (`include`)**: Explicitly included entities will **always be included**, bypassing any room-level exclusions (`exclude_rooms`).
+> 2. **Per-Entity Exclude (`exclude`)**: Explicitly excluded entities will **always be excluded**, bypassing any room-level inclusions (`include_rooms`).
+> 3. **Room Filters**: If not overridden, entities in rooms matching `exclude_rooms` are filtered out, and only entities in rooms matching `include_rooms` are kept.
 
 ---
 
@@ -394,6 +403,28 @@ Used under `grid` or `battery` custom color declarations:
 | :--- | :--- | :--- |
 | **production** | `string` | HEX color code for exports/discharging. |
 | **consumption** | `string` | HEX color code for imports/charging. |
+
+---
+
+### Individual Auto-Discovery Table
+
+Manages the automated background scanner that identifies and populates active power plugs.
+
+| Name | Type | Default | Description |
+| :--- | :--- | :---: | :--- |
+| **enable** | `boolean` | `false` | Enable automatic scanning of active power sensors. |
+| **max_devices** | `number` | `12` | Maximum number of discovered devices to display on the card. |
+| **refresh_interval** | `number` | `30` | Time interval in seconds between sensor scans. |
+| **display_zero** | `boolean` | `false` | Display discovered sensors even when power is 0W. |
+| **include** | `list` of `string` | `[]` | List of glob patterns to explicitly include in auto-discovery (overriding room exclusions). |
+| **exclude** | `list` of `string` | `[]` | List of glob patterns (`*total*`, `sensor.bedroom_power`) to exclude from scans. |
+| **exclude_keywords** | `list` of `string` | `["total", "sum", "group", "all"]` | List of keywords used to automatically filter out total/sum sensors from discovery. |
+| **exclude_device_classes** | `list` of `string` | `[]` | List of device classes (e.g. `battery`, `energy`) to exclude from scans. |
+| **include_device_classes** | `list` of `string` | `[]` | List of device classes to exclusively scan. |
+| **strip_patterns** | `list` of `string` | `[]` | List of string or regex patterns (e.g. `/_power$/i`) to strip from sensor names. |
+| **rename_rules** | `object` | `{}` | Dictionary mapping of sensor pattern match to new friendly name. |
+| **custom_icons** | `object` | `{}` | Dictionary mapping of sensor pattern match to standard `mdi:` icons. |
+| **custom_colors** | `object` | `{}` | Dictionary mapping of sensor pattern match to HEX color codes. |
 
 ---
 
