@@ -1,7 +1,8 @@
 # ⚡ Power Flow Card Extended
 
 [![ko-fi support](https://img.shields.io/badge/support-me-ff5e5b?style=flat-square&logo=ko-fi)](https://ko-fi.com/flixlix)
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg?style=flat-square)](https://github.com/hacs/integration)
+[![Home Assistant Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg?style=flat-square&logo=home-assistant)](https://github.com/acenuke/power-flow-card-extended)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=acenuke&repository=power-flow-card-extended&category=plugin)
 
 A real-time energy flow card for your Home Assistant dashboard. This card visualizes your household energy distribution—including solar generation, grid import/export, battery storage, and individual appliance loads—in a single, cohesive, and modern interface.
 
@@ -14,9 +15,9 @@ A real-time energy flow card for your Home Assistant dashboard. This card visual
 Power Flow Card Extended consolidates multiple energy sensors into a single animated diagram. It helps you:
 
 - **Understand Distribution**: View where your electricity originates (Solar panels, Battery, or the Grid) and exactly where it goes (your EV charger, HVAC, or household appliances) in real time.
-- **Visualize Load Intensity**: Active elements scale dynamically. Solar icons rotate faster during high production, batteries show breathing charging rings, and load paths emit soft background glows proportional to current energy usage.
-- **Save Setup Time**: An intelligent auto-discovery engine automatically scans active power sensors and smart plugs, arranging them in a clean layout of up to 12 devices without manual YAML mapping.
-- **Adapt to Any Screen**: Supports both vertical and horizontal layouts. It automatically wraps and realigns components so that your dashboard looks clean on mobile, wall tablets, and desktop screens.
+- **Visualize Load Intensity**: Active elements scale dynamically. Solar icons rotate faster during high production, batteries show breathing charging rings, load paths emit soft background glows, and flowing dots move at power-proportional velocities (`px/s`) regardless of distance from Home.
+- **Save Setup Time**: An intelligent auto-discovery engine automatically scans active power sensors and smart plugs, arranging up to **30 devices** in a space-efficient layout—with `auto_fit_devices` to automatically fill available grid rows on your screen without wasted space.
+- **Adapt to Any Screen**: Automatically switches between a compact side-and-bottom grid on desktop/tablet and a 1-row horizontal Core + multi-column bottom grid on narrow mobile screens, eliminating clipping and unused gutters.
 
 ---
 
@@ -27,18 +28,21 @@ Power Flow Card Extended consolidates multiple energy sensors into a single anim
 
 ## 🛠️ Installation & Setup
 
-You can install this card either via HACS (recommended) or manually.
+You can install this card via the **Home Assistant Marketplace** (built into Home Assistant 2026.11+, formerly HACS) or manually.
 
-### Option 1: Via HACS (Home Assistant Community Store)
+### Option 1: Via Home Assistant Marketplace (Recommended)
 
-1. Open **HACS** in your Home Assistant instance.
-2. Click the three dots in the top-right corner and select **Custom repositories**.
-3. Add the following repository URL and select **Lovelace** as the category:
+> [!TIP]
+> **One-Click Add:** Click the **Open in Marketplace** badge at the top of this README to jump directly to the custom repository dialog in your Home Assistant instance.
+
+1. In Home Assistant, go to **Settings** → **Marketplace**. _(On Home Assistant versions prior to 2026.11, open **HACS** → **Frontend** instead.)_
+2. Click the three-dots menu (`⋮`) in the top-right corner and select **Custom repositories**.
+3. Enter the repository URL and select **Dashboard** (`plugin`) as the category:
    ```
    https://github.com/acenuke/power-flow-card-extended
    ```
 4. Click **Add**.
-5. Find **Power Flow Card Extended** in the HACS dashboard and click **Download**.
+5. Find **Power Flow Card Extended** in the Marketplace catalog and click **Download**.
 6. Refresh your browser or reload Lovelace resources.
 
 ### Option 2: Manual Installation
@@ -48,52 +52,23 @@ You can install this card either via HACS (recommended) or manually.
    ```bash
    \\<your-ha-ip>\config\www\power-flow-card-extended.js
    ```
-3. Register the module as a Lovelace resource in your Home Assistant configuration:
-   - **URL:** `/local/power-flow-card-extended.js?v=4.17`
-   - **Resource Type:** `JavaScript Module`
-
----
-
-## 🛠️ Installation & Setup
-
-You can install this card either via HACS (recommended) or manually.
-
-### Option 1: Via HACS (Home Assistant Community Store)
-
-1. Open **HACS** in your Home Assistant instance.
-2. Click the three dots in the top-right corner and select **Custom repositories**.
-3. Add the following repository URL and select **Lovelace** as the category:
-   ```
-   https://github.com/acenuke/power-flow-card-extended
-   ```
-4. Click **Add**.
-5. Find **Power Flow Card Extended** in the HACS dashboard and click **Download**.
-6. Refresh your browser or reload Lovelace resources.
-
-### Option 2: Manual Installation
-
-1. Download the compiled bundle `power-flow-card-extended.js` from the [releases page](https://github.com/acenuke/power-flow-card-extended/releases).
-2. Copy `power-flow-card-extended.js` to your Home Assistant config directory under `www/`:
-   ```bash
-   \\<your-ha-ip>\config\www\power-flow-card-extended.js
-   ```
-3. Register the module as a Lovelace resource in your Home Assistant configuration:
-   - **URL:** `/local/power-flow-card-extended.js?v=4.17`
+3. Register the module as a Lovelace resource in your Home Assistant configuration (**Settings** → **Dashboards** → `⋮` → **Resources**):
+   - **URL:** `/local/power-flow-card-extended.js?v=4.3.0`
    - **Resource Type:** `JavaScript Module`
 
 ---
 
 ## ✨ Extended Layout & Features
 
-Building on top of the original power-flow-card-plus, this extended version introduces:
+Building on top of the original flow card architecture, this extended version introduces:
 
-- **Horizontal Layout (`layout: left-to-right`):** Positions auto-discovered and custom individual entities side-by-side in structured, beautifully aligned columns on the right.
+- **Compact Responsive Grid (`layout: left-to-right`):** Eliminates empty center-column space by keeping Core nodes compact on the left and filling all remaining width with a multi-column right grid plus full-width bottom overflow rows on desktop/tablet. On narrow mobile viewports, it switches to an ultra-compact 1-row Core + multi-column bottom grid with zero circle clipping.
+- **Expanded Capacity & `auto_fit_devices` (Up to 30 Devices):** Supports up to 30 individual or auto-discovered devices. Enabling `auto_fit_devices: true` automatically rounds up discovered sensors to complete trailing grid rows for your active screen width without adding vertical height.
+- **Velocity-Normalized Flow Dots:** Normalizes `<animateMotion>` duration by each spline's exact pixel path length so dot speed (`px/s`) reflects real-time wattage rather than distance from Home.
+- **Clean Consumption-Only Grid Display:** Automatically hides `← 0 W` return-to-grid clutter when no grid `production` entity is configured or when `display_state: one_way_no_zero` is set (both top-level and under `main_params`).
 - **Fully Synchronized Colors:** Circle borders, icons, and text automatically inherit and render configured colors instead of reverting to default white or primary text.
-- **Dynamic Spline Animations:** Independent SVG layering for paths and bubble animations prevents browser rendering stutters. Bubble speeds adjust fluidly as power metrics change.
 - **Ambient Scaling Load Glows:** Active circles emit subtle background light halos that scale in intensity relative to current energy consumption.
-- **Solar Icon Rotation:** The solar SVG icon rotates dynamically based on solar generation intensity.
-- **Breathing Battery Rings:** Displays breathing charging/discharging pulses around the battery boundary (frequency changes based on amp-hour rates).
-- **12-Slots Flex Grid Layout:** Supports wrapping configurations for up to 12 active devices in a premium responsive flex grid.
+- **Solar Icon Rotation & Breathing Battery Rings:** Solar icons spin dynamically based on generation intensity, and batteries pulse with breathing charging/discharging rings.
 - **Collapsible Editor Subpages:** Visual Lovelace card editor fields are grouped into collapsible categories (Grid, Solar, Battery, Auto-Discovery).
 
 ---
@@ -337,7 +312,8 @@ entities:
       glow_high_color: "#ef5350"
   individual_auto_discovery:
     enable: true
-    max_devices: 12
+    max_devices: 20
+    auto_fit_devices: true
     refresh_interval: 30
     display_zero: false
     exclude:
@@ -665,7 +641,8 @@ Manages the automated background scanner that identifies and populates active po
 | Name                 | Type               |              Default               | Description                                                                                                             |
 | :------------------- | :----------------- | :--------------------------------: | :---------------------------------------------------------------------------------------------------------------------- |
 | **enable**           | `boolean`          |              `false`               | Enable automatic scanning of active power sensors.                                                                      |
-| **max_devices**      | `number`           |                `12`                | Maximum number of discovered devices to display on the card.                                                            |
+| **max_devices**      | `number`           |                `12`                | Maximum number of discovered devices to display on the card (up to `30`).                                               |
+| **auto_fit_devices** | `boolean`          |              `false`               | Automatically add extra discovered sensors to complete partial grid rows based on available card width.                 |
 | **refresh_interval** | `number`           |                `30`                | Time interval in seconds between sensor scans.                                                                          |
 | **display_zero**     | `boolean`          |              `false`               | Display discovered sensors even when power is 0W.                                                                       |
 | **exclude**          | `list` of `string` |                `[]`                | List of glob patterns (`*total*`, `sensor.bedroom_power`) to exclude from scans (highest precedence).                   |
@@ -680,8 +657,10 @@ Manages the automated background scanner that identifies and populates active po
 individual_auto_discovery:
   # Enable automatic scanning of active power sensors and plugs
   enable: true
-  # Maximum number of discovered devices to place on the card layout (up to 12)
-  max_devices: 12
+  # Maximum number of discovered devices to place on the card layout (up to 30)
+  max_devices: 20
+  # Automatically round up discovered devices to fill available trailing grid rows
+  auto_fit_devices: true
   # Rescan entity states for active status updates every 30 seconds
   refresh_interval: 30
   # Do not display discovered smart plugs if their real-time load is 0W
