@@ -297,43 +297,43 @@ Below are descriptions and options for every configuration table, alongside dire
 
 These settings configure the core card behavior, layout options, sizing, and decimal rounding.
 
-| Name                               | Type      |        Default         | Description                                                                                                                                                          |
-| :--------------------------------- | :-------- | :--------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **type**                           | `string`  |      **required**      | Must be `custom:power-flow-card-extended`.                                                                                                                           |
-| **entities**                       | `object`  |      **required**      | Sensor configuration. At least one of `grid`, `solar` or `battery` must have an `entity`. See [Entities Object](#2-entities-object-table).                           |
-| **layout**                         | `string`  |    `left-to-right`     | `left-to-right` (or omitted) uses the compact responsive layout. `top-to-bottom` uses the older vertical layout, which is experimental and has known drawing issues. |
-| **title**                          | `string`  |                        | Displays a title header at the top of the card.                                                                                                                      |
-| **dashboard_link**                 | `string`  |                        | Shows a link button below the diagram (e.g. `/energy`).                                                                                                              |
-| **dashboard_link_label**           | `string`  | Go To Energy Dashboard | Label for the first link.                                                                                                                                            |
-| **second_dashboard_link**          | `string`  |                        | Shows a second link button.                                                                                                                                          |
-| **second_dashboard_link_label**    | `string`  | Go To Energy Dashboard | Label for the second link.                                                                                                                                           |
-| **base_decimals**                  | `number`  |          `0`           | Decimal places for values shown in W.                                                                                                                                |
-| **kilo_decimals**                  | `number`  |          `1`           | Decimal places for values shown in kW.                                                                                                                               |
-| **mega_decimals**                  | `number`  |          `2`           | Decimal places for values shown in MW.                                                                                                                               |
-| **kilo_threshold**                 | `number`  |         `1000`         | Values (in W) at or above this are shown in kW. Set `0` to always show kW.                                                                                           |
-| **mega_threshold**                 | `number`  |       `1000000`        | Values (in W) at or above this are shown in MW.                                                                                                                      |
-| **min_flow_rate**                  | `number`  |         `0.75`         | Controls the fastest dot speed. Lower values make busy lines faster. See [Flow Speed](#-flow-speed).                                                                 |
-| **max_flow_rate**                  | `number`  |          `6`           | Controls the slowest dot speed. Higher values make quiet lines slower. See [Flow Speed](#-flow-speed).                                                               |
-| **use_new_flow_rate_model**        | `boolean` |         `true`         | `top-to-bottom` layout only. Uses the absolute flow model instead of the relative one.                                                                               |
-| **min_expected_power**             | `number`  |         `0.01`         | `top-to-bottom` layout only. Power (W) mapped to the slowest speed in the absolute flow model.                                                                       |
-| **max_expected_power**             | `number`  |         `1000`         | `top-to-bottom` layout only. Power (W) at and above which dots move at the fastest speed in the absolute flow model.                                                 |
-| **clickable_entities**             | `boolean` |         `true`         | Set `false` to make circles non-interactive. When `true`, tapping a circle runs its `tap_action` (more-info by default).                                             |
-| **display_zero_lines**             | `object`  |   `{ mode: "show" }`   | How lines with no power are drawn. See [Display Zero Lines](#13-display-zero-lines-configuration).                                                                   |
-| **full_size**                      | `boolean` |        `false`         | Experimental: stretches the card to the full height of a panel view.                                                                                                 |
-| **style_ha_card**                  | `string`  |                        | Inline CSS applied to the `ha-card` element.                                                                                                                         |
-| **style_card_content**             | `string`  |                        | Inline CSS applied to the card content container.                                                                                                                    |
-| **sort_individual_devices**        | `boolean` |        `false`         | Sort individual devices by current power, highest first. Auto-discovered devices are always sorted by power.                                                         |
-| **disable_dots**                   | `boolean` |        `false`         | Hides the moving flow dots. Lines are still drawn.                                                                                                                   |
-| **no_labels**                      | `boolean` |        `false`         | Hides the name labels next to the circles.                                                                                                                           |
-| **enable_glow_master**             | `boolean` |         `true`         | Set `false` to turn off load glows on grid, solar, battery and home. See [Load Glows](#-load-glows--animations).                                                     |
-| **glow_master_toggle**             | `boolean` |         `true`         | Set `false` to turn off all glows **and** all flow dots.                                                                                                             |
-| **enable_state_animations_master** | `boolean` |         `true`         | Set `false` to stop the solar spin, battery pulse and high-load pulse on grid, solar, battery and home.                                                              |
-| **enable_liquid_splines_master**   | `boolean` |         `true`         | Set `false` to hide the moving flow dots (same effect as `disable_dots: true`).                                                                                      |
-| **glow_low_threshold**             | `number`  |         `150`          | Below this power (W) a circle shows a soft glow in `glow_low_color`. Can be overridden per entity.                                                                   |
-| **glow_high_threshold**            | `number`  |         `2000`         | Above this power (W) a circle pulses in `glow_high_color`. Can be overridden per entity.                                                                             |
-| **glow_low_color**                 | `string`  |   varies per circle    | Color of the low-load glow (by default the circle's own color, or the theme primary color for devices). Can be overridden per entity.                                |
-| **glow_high_color**                | `string`  |       `#ef5350`        | Color of the high-load pulse. Can be overridden per entity.                                                                                                          |
-| **allow_layout_break**             | `boolean` |        `false`         | Legacy option kept for compatibility. It has no effect.                                                                                                              |
+| Name                               | Type      |        Default         | Description                                                                                                                                                               |
+| :--------------------------------- | :-------- | :--------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **type**                           | `string`  |      **required**      | Must be `custom:power-flow-card-extended`.                                                                                                                                |
+| **entities**                       | `object`  |      **required**      | Sensor configuration. At least one of `grid`, `solar` or `battery` must have an `entity`. See [Entities Object](#2-entities-object-table).                                |
+| **layout**                         | `string`  |    `left-to-right`     | `left-to-right` (or omitted) uses the compact responsive layout. `top-to-bottom` (or `vertical`) stacks sources above Grid, Home and Battery, with devices in rows below. |
+| **title**                          | `string`  |                        | Displays a title header at the top of the card.                                                                                                                           |
+| **dashboard_link**                 | `string`  |                        | Shows a link button below the diagram (e.g. `/energy`).                                                                                                                   |
+| **dashboard_link_label**           | `string`  | Go To Energy Dashboard | Label for the first link.                                                                                                                                                 |
+| **second_dashboard_link**          | `string`  |                        | Shows a second link button.                                                                                                                                               |
+| **second_dashboard_link_label**    | `string`  | Go To Energy Dashboard | Label for the second link.                                                                                                                                                |
+| **base_decimals**                  | `number`  |          `0`           | Decimal places for values shown in W.                                                                                                                                     |
+| **kilo_decimals**                  | `number`  |          `1`           | Decimal places for values shown in kW.                                                                                                                                    |
+| **mega_decimals**                  | `number`  |          `2`           | Decimal places for values shown in MW.                                                                                                                                    |
+| **kilo_threshold**                 | `number`  |         `1000`         | Values (in W) at or above this are shown in kW. Set `0` to always show kW.                                                                                                |
+| **mega_threshold**                 | `number`  |       `1000000`        | Values (in W) at or above this are shown in MW.                                                                                                                           |
+| **min_flow_rate**                  | `number`  |         `0.75`         | Controls the fastest dot speed. Lower values make busy lines faster. See [Flow Speed](#-flow-speed).                                                                      |
+| **max_flow_rate**                  | `number`  |          `6`           | Controls the slowest dot speed. Higher values make quiet lines slower. See [Flow Speed](#-flow-speed).                                                                    |
+| **use_new_flow_rate_model**        | `boolean` |         `true`         | `top-to-bottom` layout only. Uses the absolute flow model instead of the relative one.                                                                                    |
+| **min_expected_power**             | `number`  |         `0.01`         | `top-to-bottom` layout only. Power (W) mapped to the slowest speed in the absolute flow model.                                                                            |
+| **max_expected_power**             | `number`  |         `1000`         | `top-to-bottom` layout only. Power (W) at and above which dots move at the fastest speed in the absolute flow model.                                                      |
+| **clickable_entities**             | `boolean` |         `true`         | Set `false` to make circles non-interactive. When `true`, tapping a circle runs its `tap_action` (more-info by default).                                                  |
+| **display_zero_lines**             | `object`  |   `{ mode: "show" }`   | How lines with no power are drawn. See [Display Zero Lines](#13-display-zero-lines-configuration).                                                                        |
+| **full_size**                      | `boolean` |        `false`         | Experimental: stretches the card to the full height of a panel view.                                                                                                      |
+| **style_ha_card**                  | `string`  |                        | Inline CSS applied to the `ha-card` element.                                                                                                                              |
+| **style_card_content**             | `string`  |                        | Inline CSS applied to the card content container.                                                                                                                         |
+| **sort_individual_devices**        | `boolean` |        `false`         | Sort individual devices by current power, highest first. Auto-discovered devices are always sorted by power.                                                              |
+| **disable_dots**                   | `boolean` |        `false`         | Hides the moving flow dots. Lines are still drawn.                                                                                                                        |
+| **no_labels**                      | `boolean` |        `false`         | Hides the name labels next to the circles.                                                                                                                                |
+| **enable_glow_master**             | `boolean` |         `true`         | Set `false` to turn off load glows across core and device circles. See [Load Glows](#-load-glows--animations).                                                            |
+| **glow_master_toggle**             | `boolean` |         `true`         | Set `false` to turn off all glows **and** all flow dots.                                                                                                                  |
+| **enable_state_animations_master** | `boolean` |         `true`         | Set `false` to stop the solar spin, battery pulse, ambient breathing and high-load pulse animations across core and device circles.                                       |
+| **enable_liquid_splines_master**   | `boolean` |         `true`         | Set `false` to hide the moving flow dots (same effect as `disable_dots: true`).                                                                                           |
+| **glow_low_threshold**             | `number`  |         `150`          | Below this power (W) a circle shows a soft glow in `glow_low_color`. Can be overridden per entity.                                                                        |
+| **glow_high_threshold**            | `number`  |         `2000`         | Above this power (W) a circle pulses in `glow_high_color`. Can be overridden per entity.                                                                                  |
+| **glow_low_color**                 | `string`  |   varies per circle    | Color of the low-load glow (by default the circle's own color, or the theme primary color for devices). Can be overridden per entity.                                     |
+| **glow_high_color**                | `string`  |       `#ef5350`        | Color of the high-load pulse. Can be overridden per entity.                                                                                                               |
+| **allow_layout_break**             | `boolean` |        `false`         | Legacy option kept for compatibility. It has no effect.                                                                                                                   |
 
 **Card Options Example:**
 
@@ -871,14 +871,11 @@ Controls how lines with no power flowing are drawn.
 
 ![Inactive lines hidden](docs/images/example-zero-lines.png)
 
-| Name             | Type               |      Default      | Description                                                                                  |
-| :--------------- | :----------------- | :---------------: | :------------------------------------------------------------------------------------------- |
-| **mode**         | `string`           |      `show`       | `show`, `hide`, `transparency`, `grey_out` or `custom` (grey, using the default grey color). |
-| **transparency** | `number`           |       `50`        | Used by `transparency`. 0 is fully visible, 100 is invisible.                                |
-| **grey_color**   | `string` \| `list` | `[189, 189, 189]` | Used by `grey_out`. HEX value or RGB list.                                                   |
-
-> [!NOTE]
-> In the default layout, `transparency` and `grey_out` currently apply to the solar → home, low-carbon → grid and device lines; the other core lines stay in their normal color. `hide` applies to every line.
+| Name             | Type               |      Default      | Description                                                                                      |
+| :--------------- | :----------------- | :---------------: | :----------------------------------------------------------------------------------------------- |
+| **mode**         | `string`           |      `show`       | `show`, `hide`, `transparency`, `grey_out` or `custom` (combines `grey_color` + `transparency`). |
+| **transparency** | `number`           |       `50`        | Used by `transparency` and `custom`. 0 is fully visible, 100 is invisible.                       |
+| **grey_color**   | `string` \| `list` | `[189, 189, 189]` | Used by `grey_out` and `custom`. HEX value or RGB list.                                          |
 
 **Zero Lines Example** (the configuration used for the screenshot above, at night with an idle battery):
 
@@ -1008,9 +1005,9 @@ entities:
 
 | Card option                             | Grid, solar, battery, home | Individual devices |
 | :-------------------------------------- | :------------------------: | :----------------: |
-| `enable_glow_master: false`             |         glows off          |     no effect      |
-| `glow_master_toggle: false`             |         glows off          |     glows off      |
-| `enable_state_animations_master: false` |       spin/pulse off       |     no effect      |
+| `enable_glow_master: false`             |         glows off          |     glows off      |
+| `glow_master_toggle: false`             |      glows & dots off      |  glows & dots off  |
+| `enable_state_animations_master: false` |       spin/pulse off       |  breath/pulse off  |
 
 [⬆️ Back to Table of Contents](#-detailed-configuration-reference)
 
