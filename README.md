@@ -5,7 +5,7 @@
 **See where every watt comes from and where it goes, in one animated card.**
 
 [![Home Assistant Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg?style=for-the-badge&logo=home-assistant)](https://github.com/acenuke/power-flow-card-extended)
-[![GitHub release](https://img.shields.io/github/v/release/acenuke/power-flow-card-extended?style=for-the-badge)](https://github.com/acenuke/power-flow-card-extended/releases)
+[![Version](https://img.shields.io/badge/version-4.3.0-blue.svg?style=for-the-badge)](https://github.com/acenuke/power-flow-card-extended/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://github.com/acenuke/power-flow-card-extended/blob/main/LICENSE)
 
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=acenuke&repository=power-flow-card-extended&category=plugin)
@@ -14,7 +14,7 @@
 
 </div>
 
-Power Flow Card Extended is a real-time energy flow card for Home Assistant. Solar generation, grid import and export, battery storage and every appliance you care about are drawn as circles connected to your home, with animated dots that move faster as more power flows. It adapts from a wide desktop dashboard down to a phone, can find your power sensors on its own, and can group devices by floor.
+Power Flow Card Extended is a real-time energy flow card for Home Assistant. Solar generation, grid import and export, battery storage and every appliance you care about are drawn as circles connected to your home, with animated dots that move faster as more power flows. It adapts from a wide desktop dashboard down to a phone, can find your power sensors on its own, and can group devices by floor and by room.
 
 > [!IMPORTANT]
 > **Acknowledgement & Thanks:** This card is a fork of and heavily based on the excellent [**Power Flow Card Plus**](https://github.com/flixlix/power-flow-card-plus) created by [**flixlix**](https://github.com/flixlix). We express our deepest gratitude to flixlix for building the incredible foundation of this integration.
@@ -27,8 +27,9 @@ Power Flow Card Extended is a real-time energy flow card for Home Assistant. Sol
 - [📸 Gallery](#-gallery)
 - [📐 Layouts](#-layouts)
 - [🔌 Multiple grid meters](#-multiple-grid-meters)
-- [🏢 Floors](#-floors)
+- [🏢 Floors & rooms](#-floors--rooms)
 - [🔍 Auto-discovery](#-auto-discovery)
+- [🎮 Quick controls & scaling](#-quick-controls--scaling)
 - [💡 Glows & animations](#-glows--animations)
 - [🌊 Flow speed](#-flow-speed)
 - [📖 Configuration reference](#-configuration-reference)
@@ -44,12 +45,14 @@ Power Flow Card Extended is a real-time energy flow card for Home Assistant. Sol
 | 📱  | **Responsive layout**      | A compact core block with devices beside and below it on wide cards, and a stacked layout on phones. No clipped circles.                 |
 | 🛣️  | **Clean feeding lanes**    | Grid, solar, battery and low-carbon lines into Home run in their own lanes, so they never cross each other or pass over a circle.        |
 | 🔌  | **Multiple grid meters**   | `entities.grid` accepts a list. Each utility connection gets its own circle and Home shows the combined power.                           |
-| 🏢  | **Floors**                 | One circle per Home Assistant floor, with its devices connected to it and an optional **Other** circle for the rest.                     |
+| 🏢  | **Floors & rooms**         | One circle per Home Assistant floor or room, with its devices connected to it and an optional **Other** circle for the rest.             |
+| 🌳  | **Three layouts**          | Responsive left-to-right, vertical top-to-bottom, and a tree that fans floors and rooms out below Home.                                  |
+| 🎮  | **Quick controls**         | Switch layout, floors, rooms and zoom right on the card, and let circles scale up to fill wide dashboards.                               |
 | 🔍  | **Auto-discovery**         | Finds your power sensors and smart plugs, filters out totals, and shows the biggest consumers. `min_power` hides standby loads.          |
 | 💡  | **Load glows**             | Circles and feeding lines glow with their load and pulse above a high threshold. The solar icon spins and the battery pulses with power. |
 | 🌊  | **Honest flow speed**      | Dot speed reflects the power on each line, not how far the device sits from Home.                                                        |
 | 🎨  | **Your colors everywhere** | Circle borders, icons, values and lines all follow the colors you set.                                                                   |
-| 🧰  | **Visual editor**          | Every option is available in collapsible editor sections, including a grid meters list and a floor picker.                               |
+| 🧰  | **Visual editor**          | Every option is available in collapsible editor sections, including a grid meters list and floor and room pickers.                       |
 
 ---
 
@@ -57,7 +60,11 @@ Power Flow Card Extended is a real-time energy flow card for Home Assistant. Sol
 
 ### Home Assistant Marketplace (recommended)
 
-Click the **Open in Marketplace** badge above, or add the repository by hand:
+Click the button to add the repository to your Home Assistant in one step:
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=acenuke&repository=power-flow-card-extended&category=plugin)
+
+Or add it by hand:
 
 1. In Home Assistant, go to **Settings** → **Marketplace**. _(Before Home Assistant 2026.11, open **HACS** → **Frontend** instead.)_
 2. Open the `⋮` menu in the top-right corner and choose **Custom repositories**.
@@ -127,6 +134,11 @@ entities:
 <td align="center"><a href="#minimum-power"><img src="docs/images/example-min-power.png" alt="Auto-discovery with min_power"></a><br><b>Minimum power</b></td>
 <td align="center"><a href="#vertical-layout-top-to-bottom"><img src="docs/images/example-top-to-bottom.png" alt="Vertical layout"></a><br><b>Vertical layout</b></td>
 </tr>
+<tr>
+<td align="center"><a href="#-floors--rooms"><img src="docs/images/example-floors.png" alt="Devices grouped by floor"></a><br><b>Floors</b></td>
+<td align="center"><a href="#rooms"><img src="docs/images/example-rooms.png" alt="Devices grouped by room"></a><br><b>Rooms</b></td>
+<td align="center"><a href="#tree-layout-tree"><img src="docs/images/example-tree.png" alt="Tree layout"></a><br><b>Tree layout</b></td>
+</tr>
 </table>
 
 ---
@@ -146,7 +158,7 @@ Up to 30 devices are shown. With auto-discovery, `auto_fit_devices: true` picks 
 
 ### Vertical layout (top-to-bottom)
 
-`layout: top-to-bottom` (or `vertical`) puts Solar and the low-carbon circle at the top, Grid, Home and Battery in the middle, and the devices in rows below. Dots use the seconds-based speed model described under [Flow speed](#-flow-speed).
+`layout: top-to-bottom` (or `vertical`) puts Solar and the low-carbon circle at the top, Grid, Home and Battery in the middle, and the devices in rows below. Dots use the same velocity model described under [Flow speed](#-flow-speed).
 
 <img src="docs/images/example-top-to-bottom.png" alt="Vertical layout" width="460">
 
@@ -169,6 +181,30 @@ entities:
     - entity: sensor.heat_pump_power
       icon: mdi:heat-pump
 ```
+
+### Tree layout (`tree`)
+
+`layout: tree` stacks the sources (low-carbon, Grid, Solar and Battery) above Home, fans your [floors and rooms](#-floors--rooms) out side by side below it, and hangs each group's devices underneath in a column. It needs `floors` or `rooms` to be enabled; without them it falls back to `top-to-bottom`.
+
+<img src="docs/images/example-tree.png" alt="Tree layout with three floors" width="420">
+
+```yaml
+type: custom:power-flow-card-extended
+layout: tree
+entities:
+  grid:
+    entity: sensor.grid_power
+  home:
+    entity: sensor.home_power
+  floors:
+    enable: true
+    selected_floors: [first_floor, ground_floor, basement]
+    show_other: false
+  individual_auto_discovery:
+    enable: true
+```
+
+You can also switch between the three layouts on the card itself with the [quick controls](#-quick-controls--scaling).
 
 ---
 
@@ -195,7 +231,9 @@ Each item takes the same options as a single [grid](#3-grid-configuration-table)
 
 ---
 
-## 🏢 Floors
+## 🏢 Floors & rooms
+
+### Floors
 
 Group your devices by Home Assistant floor. Each selected floor gets one circle that shows the combined power of its devices and feeds Home, and the devices connect to their floor instead of directly to Home.
 
@@ -227,11 +265,38 @@ How it works:
 
 - A device belongs to a floor through its entity's area, or else its device's area. Assign areas to floors under **Settings** → **Areas, labels & zones** first.
 - Floors are ordered by their Home Assistant level, highest first. Each floor gets a level-based icon and a color from a built-in palette unless you override them.
-- Devices that are not on a selected floor go into an **Other** circle. Set `show_other: false` to drop them instead.
+- Leave `selected_floors` empty to show every floor. Devices that are not on a selected floor go into an **Other** circle. Set `show_other: false` to drop them instead.
 - Floors work with auto-discovery and with a manual `individual` list. With auto-discovery, `max_devices` defaults to `20` and `auto_fit_devices` is ignored.
 - In the visual editor, the **Floors** section lists every floor of your instance so you can tick the ones to show.
 
 All options are listed under [Floors options](#17-floors).
+
+### Rooms
+
+Rooms work the same way, one level down: each selected Home Assistant area gets a circle that sums its devices. With floors on, rooms hang under their floor (Home → Floor → Room → devices). With floors off, they connect straight to Home.
+
+<img src="docs/images/example-rooms.png" alt="Devices grouped by room" width="520">
+
+```yaml
+type: custom:power-flow-card-extended
+entities:
+  grid:
+    entity: sensor.grid_power
+  home:
+    entity: sensor.home_power
+  individual_auto_discovery:
+    enable: true
+  rooms:
+    enable: true
+    selected_rooms: [kitchen, living_room, bedroom, utility_room]
+```
+
+- Leave `selected_rooms` empty to show every area.
+- Rooms with no visible devices are hidden (`hide_empty: true`), unless you give them a power `entity` in `overrides`.
+- Devices in other areas, or in none, go into an **Other** circle, here the hot tub and the office PC. Set `show_other: false` to drop them.
+- In the visual editor, the **Rooms** section lists your areas grouped by floor.
+
+All options are listed under [Rooms options](#18-rooms).
 
 ---
 
@@ -282,6 +347,28 @@ Every filter (`include`, `exclude`, rooms, keywords, `include_device_classes`, `
 
 ---
 
+## 🎮 Quick controls & scaling
+
+A small control bar sits at the top of the card (you can see it in the first screenshot). It lets you try things out without opening the editor:
+
+| Control                 | What it does                                                        |
+| :---------------------- | :------------------------------------------------------------------ |
+| **L→R · T→B · Tree**    | Switches between the three [layouts](#-layouts).                    |
+| **Floors** / **Rooms**  | Turns floor or room grouping on and off.                            |
+| **Zoom** and its slider | Turns automatic scaling on or off, or sets a zoom from 50 to 200 %. |
+
+These choices last until the page reloads; your saved configuration does not change. Hide the bar with `show_controls: false`.
+
+Three options control size in the saved configuration:
+
+```yaml
+scale_to_fit: true # default: circles, text and lines grow (up to 1.85×) to fill a wide card
+card_scale: 120 # optional fixed zoom in %, from 50 to 200 (reduced on narrow screens)
+max_devices_per_row: 5 # optional: wrap devices onto a new row after 5 circles
+```
+
+---
+
 ## 💡 Glows & animations
 
 Every circle reacts to its current power:
@@ -323,7 +410,7 @@ The master switches apply to the core circles and to every device:
 | Card option                             | Effect                                                        |
 | :-------------------------------------- | :------------------------------------------------------------ |
 | `enable_glow_master: false`             | All glows off, lines included.                                |
-| `glow_master_toggle: false`             | All glows and all flow dots off.                              |
+| `glow_master_toggle: false`             | All glows off (same as `enable_glow_master: false`).          |
 | `enable_state_animations_master: false` | Solar spin, battery pulse, breathing and high-load pulse off. |
 | `enable_liquid_splines_master: false`   | Flow dots off (same as `disable_dots: true`).                 |
 
@@ -331,43 +418,18 @@ The master switches apply to the core circles and to every device:
 
 ## 🌊 Flow speed
 
-### Responsive layout
+Across both `left-to-right` and `top-to-bottom` layouts, each dot's speed in pixels per second depends on the power on its line compared with the largest of grid import, solar production, battery discharge and the device total. The animation time is the path length divided by that speed, so a long line to a far-away device moves as fast as a short one carrying the same power, and long lines carry extra dots (one per 140 px, up to four).
 
-Each dot's speed in pixels per second depends on the power on its line compared with the largest of grid import, solar production, battery discharge and the device total. The animation time is the path length divided by that speed, so a long line to a far-away device moves as fast as a short one carrying the same power.
-
-| Setting         | Effect                                                                                       |
-| :-------------- | :------------------------------------------------------------------------------------------- |
-| `max_flow_rate` | Slowest speed, about `150 / max_flow_rate` px/s (default about 25 px/s), from 15 to 80 px/s. |
-| `min_flow_rate` | Fastest speed, about `95 / min_flow_rate` px/s (default about 125 px/s), at most 240 px/s.   |
+| Setting         | Effect                                                                                                     |
+| :-------------- | :--------------------------------------------------------------------------------------------------------- |
+| `max_flow_rate` | Slowest speed (seconds per 100 px reference path): `100 / max_flow_rate` px/s (default `6`, ~17 px/s).     |
+| `min_flow_rate` | Fastest speed (seconds per 100 px reference path): `100 / min_flow_rate` px/s (default `0.75`, ~133 px/s). |
 
 Speed grows with the square root of the power share, so small loads still look different from each other. For a device, `calculate_flow_rate: false` uses a fixed 60 px/s and a number sets a fixed animation time in seconds.
 
 ```yaml
 min_flow_rate: 0.5 # faster dots on busy lines
 max_flow_rate: 8 # slower dots on quiet lines
-```
-
-`use_new_flow_rate_model`, `min_expected_power` and `max_expected_power` only apply to the vertical layout.
-
-### Vertical layout
-
-The vertical layout computes a time in seconds between `min_flow_rate` (fastest) and `max_flow_rate` (slowest), rounded to the nearest 0.5 s. That time is per 100 px of line, so dots keep the same speed on long and short lines, and long lines carry more dots (one per 140 px, up to four).
-
-**Absolute model** (`use_new_flow_rate_model: true`, the default): each line is scaled on its own between `min_expected_power` and `max_expected_power`.
-
-```js
-if (value > max_expected_power) return min_flow_rate;
-return (
-  ((value - min_expected_power) * (min_flow_rate - max_flow_rate)) /
-    (max_expected_power - min_expected_power) +
-  max_flow_rate
-);
-```
-
-**Relative model** (`use_new_flow_rate_model: false`): each line is scaled by its share of the total power.
-
-```js
-max_flow_rate - (value / total) * (max_flow_rate - min_flow_rate);
 ```
 
 ---
@@ -393,48 +455,50 @@ Every option, with its default and a short example.
 - [15. Actions](#15-action-configuration-table)
 - [16. Multiple grid meters](#16-multiple-grid-meters)
 - [17. Floors](#17-floors)
+- [18. Rooms](#18-rooms)
 
 ### 1. Card Options Table
 
 These settings configure the core card behavior, layout options, sizing, and decimal rounding.
 
-| Name                               | Type      |        Default         | Description                                                                                                                                                               |
-| :--------------------------------- | :-------- | :--------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **type**                           | `string`  |      **required**      | Must be `custom:power-flow-card-extended`.                                                                                                                                |
-| **entities**                       | `object`  |      **required**      | Sensor configuration. At least one of `grid`, `solar` or `battery` must have an `entity`. See [Entities Object](#2-entities-object-table).                                |
-| **layout**                         | `string`  |    `left-to-right`     | `left-to-right` (or omitted) uses the compact responsive layout. `top-to-bottom` (or `vertical`) stacks sources above Grid, Home and Battery, with devices in rows below. |
-| **title**                          | `string`  |                        | Displays a title header at the top of the card.                                                                                                                           |
-| **dashboard_link**                 | `string`  |                        | Shows a link button below the diagram (e.g. `/energy`).                                                                                                                   |
-| **dashboard_link_label**           | `string`  | Go To Energy Dashboard | Label for the first link.                                                                                                                                                 |
-| **second_dashboard_link**          | `string`  |                        | Shows a second link button.                                                                                                                                               |
-| **second_dashboard_link_label**    | `string`  | Go To Energy Dashboard | Label for the second link.                                                                                                                                                |
-| **base_decimals**                  | `number`  |          `0`           | Decimal places for values shown in W.                                                                                                                                     |
-| **kilo_decimals**                  | `number`  |          `1`           | Decimal places for values shown in kW.                                                                                                                                    |
-| **mega_decimals**                  | `number`  |          `2`           | Decimal places for values shown in MW.                                                                                                                                    |
-| **kilo_threshold**                 | `number`  |         `1000`         | Values (in W) at or above this are shown in kW. Set `0` to always show kW.                                                                                                |
-| **mega_threshold**                 | `number`  |       `1000000`        | Values (in W) at or above this are shown in MW.                                                                                                                           |
-| **min_flow_rate**                  | `number`  |         `0.75`         | Controls the fastest dot speed. Lower values make busy lines faster. See [Flow speed](#-flow-speed).                                                                      |
-| **max_flow_rate**                  | `number`  |          `6`           | Controls the slowest dot speed. Higher values make quiet lines slower. See [Flow speed](#-flow-speed).                                                                    |
-| **use_new_flow_rate_model**        | `boolean` |         `true`         | `top-to-bottom` layout only. Uses the absolute flow model instead of the relative one.                                                                                    |
-| **min_expected_power**             | `number`  |         `0.01`         | `top-to-bottom` layout only. Power (W) mapped to the slowest speed in the absolute flow model.                                                                            |
-| **max_expected_power**             | `number`  |         `1000`         | `top-to-bottom` layout only. Power (W) at and above which dots move at the fastest speed in the absolute flow model.                                                      |
-| **clickable_entities**             | `boolean` |         `true`         | Set `false` to make circles non-interactive. When `true`, tapping a circle runs its `tap_action` (more-info by default).                                                  |
-| **display_zero_lines**             | `object`  |   `{ mode: "show" }`   | How lines with no power are drawn. See [Display Zero Lines](#13-display-zero-lines-configuration).                                                                        |
-| **full_size**                      | `boolean` |        `false`         | Experimental: stretches the card to the full height of a panel view.                                                                                                      |
-| **style_ha_card**                  | `string`  |                        | Inline CSS applied to the `ha-card` element.                                                                                                                              |
-| **style_card_content**             | `string`  |                        | Inline CSS applied to the card content container.                                                                                                                         |
-| **sort_individual_devices**        | `boolean` |        `false`         | Sort individual devices by current power, highest first. Auto-discovered devices are always sorted by power.                                                              |
-| **disable_dots**                   | `boolean` |        `false`         | Hides the moving flow dots. Lines are still drawn.                                                                                                                        |
-| **no_labels**                      | `boolean` |        `false`         | Hides the name labels next to the circles.                                                                                                                                |
-| **enable_glow_master**             | `boolean` |         `true`         | Set `false` to turn off load glows across core and device circles. See [Glows & animations](#-glows--animations).                                                         |
-| **glow_master_toggle**             | `boolean` |         `true`         | Set `false` to turn off all glows **and** all flow dots.                                                                                                                  |
-| **enable_state_animations_master** | `boolean` |         `true`         | Set `false` to stop the solar spin, battery pulse, ambient breathing and high-load pulse animations across core and device circles.                                       |
-| **enable_liquid_splines_master**   | `boolean` |         `true`         | Set `false` to hide the moving flow dots (same effect as `disable_dots: true`).                                                                                           |
-| **glow_low_threshold**             | `number`  |         `150`          | Below this power (W) a circle shows a soft glow in `glow_low_color`. Can be overridden per entity.                                                                        |
-| **glow_high_threshold**            | `number`  |         `2000`         | Above this power (W) a circle pulses in `glow_high_color`. Can be overridden per entity.                                                                                  |
-| **glow_low_color**                 | `string`  |   varies per circle    | Color of the low-load glow (by default the circle's own color, or the theme primary color for devices). Can be overridden per entity.                                     |
-| **glow_high_color**                | `string`  |       `#ef5350`        | Color of the high-load pulse. Can be overridden per entity.                                                                                                               |
-| **allow_layout_break**             | `boolean` |        `false`         | Legacy option kept for compatibility. It has no effect.                                                                                                                   |
+| Name                               | Type      |        Default         | Description                                                                                                                                                                                                                                                                                         |
+| :--------------------------------- | :-------- | :--------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **type**                           | `string`  |      **required**      | Must be `custom:power-flow-card-extended`.                                                                                                                                                                                                                                                          |
+| **entities**                       | `object`  |      **required**      | Sensor configuration. At least one of `grid`, `solar` or `battery` must have an `entity`. See [Entities Object](#2-entities-object-table).                                                                                                                                                          |
+| **layout**                         | `string`  |    `left-to-right`     | `left-to-right` (or omitted) uses the compact responsive layout. `top-to-bottom` (or `vertical`) stacks sources above Grid, Home and Battery, with devices in rows below. `tree` keeps inputs top-to-bottom, spreads Floors and Rooms horizontally, and stacks devices vertically below each group. |
+| **show_controls**                  | `boolean` |         `true`         | Show a compact quick-controls bar on the card with buttons to switch **Orientation** (`L→R`, `T→B`, `Tree`), toggle **Floors** / **Rooms**, and toggle or adjust **Zoom** (`50%`–`200%`) live (set `false` to hide).                                                                                |
+| **scale_to_fit**                   | `boolean` |         `true`         | Automatically scales circles, text and flow lines up (up to `1.85x`) to fill extra horizontal card width when available.                                                                                                                                                                            |
+| **card_scale**                     | `number`  |                        | Optional custom scale override (%) from `50` to `200` (leave empty for Auto-Fit; auto-capped to available width on narrow screens).                                                                                                                                                                 |
+| **max_devices_per_row**            | `number`  |                        | Optional maximum number of device circles shown per row before wrapping onto additional lines.                                                                                                                                                                                                      |
+| **title**                          | `string`  |                        | Displays a title header at the top of the card.                                                                                                                                                                                                                                                     |
+| **dashboard_link**                 | `string`  |                        | Shows a link button below the diagram (e.g. `/energy`).                                                                                                                                                                                                                                             |
+| **dashboard_link_label**           | `string`  | Go To Energy Dashboard | Label for the first link.                                                                                                                                                                                                                                                                           |
+| **second_dashboard_link**          | `string`  |                        | Shows a second link button.                                                                                                                                                                                                                                                                         |
+| **second_dashboard_link_label**    | `string`  | Go To Energy Dashboard | Label for the second link.                                                                                                                                                                                                                                                                          |
+| **base_decimals**                  | `number`  |          `0`           | Decimal places for values shown in W.                                                                                                                                                                                                                                                               |
+| **kilo_decimals**                  | `number`  |          `1`           | Decimal places for values shown in kW.                                                                                                                                                                                                                                                              |
+| **mega_decimals**                  | `number`  |          `2`           | Decimal places for values shown in MW.                                                                                                                                                                                                                                                              |
+| **kilo_threshold**                 | `number`  |         `1000`         | Values (in W) at or above this are shown in kW. Set `0` to always show kW.                                                                                                                                                                                                                          |
+| **mega_threshold**                 | `number`  |       `1000000`        | Values (in W) at or above this are shown in MW.                                                                                                                                                                                                                                                     |
+| **min_flow_rate**                  | `number`  |         `0.75`         | Controls the fastest dot speed. Lower values make busy lines faster. See [Flow speed](#-flow-speed).                                                                                                                                                                                                |
+| **max_flow_rate**                  | `number`  |          `6`           | Controls the slowest dot speed. Higher values make quiet lines slower. See [Flow speed](#-flow-speed).                                                                                                                                                                                              |
+| **clickable_entities**             | `boolean` |         `true`         | Set `false` to make circles non-interactive. When `true`, tapping a circle runs its `tap_action` (more-info by default).                                                                                                                                                                            |
+| **display_zero_lines**             | `object`  |   `{ mode: "show" }`   | How lines with no power are drawn. See [Display Zero Lines](#13-display-zero-lines-configuration).                                                                                                                                                                                                  |
+| **full_size**                      | `boolean` |        `false`         | Experimental: stretches the card to the full height of a panel view.                                                                                                                                                                                                                                |
+| **style_ha_card**                  | `string`  |                        | Inline CSS applied to the `ha-card` element.                                                                                                                                                                                                                                                        |
+| **style_card_content**             | `string`  |                        | Inline CSS applied to the card content container.                                                                                                                                                                                                                                                   |
+| **sort_individual_devices**        | `boolean` |        `false`         | Sort individual devices by current power, highest first. Auto-discovered devices are always sorted by power.                                                                                                                                                                                        |
+| **disable_dots**                   | `boolean` |        `false`         | Hides the moving flow dots. Lines are still drawn.                                                                                                                                                                                                                                                  |
+| **no_labels**                      | `boolean` |        `false`         | Hides the name labels next to the circles.                                                                                                                                                                                                                                                          |
+| **enable_glow_master**             | `boolean` |         `true`         | Set `false` to turn off load glows across core and device circles. See [Glows & animations](#-glows--animations).                                                                                                                                                                                   |
+| **glow_master_toggle**             | `boolean` |         `true`         | Set `false` to turn off all glows. Kept for older configurations; same effect as `enable_glow_master: false`.                                                                                                                                                                                       |
+| **enable_state_animations_master** | `boolean` |         `true`         | Set `false` to stop the solar spin, battery pulse, ambient breathing and high-load pulse animations across core and device circles.                                                                                                                                                                 |
+| **enable_liquid_splines_master**   | `boolean` |         `true`         | Set `false` to hide the moving flow dots (same effect as `disable_dots: true`).                                                                                                                                                                                                                     |
+| **glow_low_threshold**             | `number`  |         `150`          | Below this power (W) a circle shows a soft glow in `glow_low_color`. Can be overridden per entity.                                                                                                                                                                                                  |
+| **glow_high_threshold**            | `number`  |         `2000`         | Above this power (W) a circle pulses in `glow_high_color`. Can be overridden per entity.                                                                                                                                                                                                            |
+| **glow_low_color**                 | `string`  |   varies per circle    | Color of the low-load glow (by default the circle's own color, or the theme primary color for devices). Can be overridden per entity.                                                                                                                                                               |
+| **glow_high_color**                | `string`  |       `#ef5350`        | Color of the high-load pulse. Can be overridden per entity.                                                                                                                                                                                                                                         |
+| **allow_layout_break**             | `boolean` |        `false`         | Legacy option kept for compatibility. It has no effect.                                                                                                                                                                                                                                             |
 
 **Card Options Example:**
 
@@ -470,6 +534,8 @@ Configures which energy components are shown on the card.
 | **individual_auto_discovery** | `object` | Automatic appliance discovery. Replaces `individual` when it finds devices. See [Auto-Discovery](#7-individual-auto-discovery-table). |
 | **home**                      | `object` | Home load options. See [Home Configuration](#8-home-configuration-table).                                                             |
 | **fossil_fuel_percentage**    | `object` | Low-carbon circle fed by a grid fossil-fuel percentage sensor. See [Fossil Fuel Configuration](#9-fossil-fuel-configuration-table).   |
+| **floors**                    | `object` | Group devices by Home Assistant floor. See [Floors](#17-floors).                                                                      |
+| **rooms**                     | `object` | Group devices by Home Assistant room/area (under Floors or Home). See [Rooms](#18-rooms).                                             |
 
 **Entities Example:**
 
@@ -643,7 +709,6 @@ Configures manually added appliances. Each one gets its own circle connected to 
 | **inverted_animation**                                 | `boolean`             |        `false`         | Reverse the dot direction (for devices that feed power back, e.g. a second inverter). Negative values reverse it automatically. |
 | **show_direction**                                     | `boolean`             |        `false`         | Show a small up/down arrow before the value.                                                                                    |
 | **calculate_flow_rate**                                | `boolean` \| `number` |         `true`         | `true` scales dot speed with power. `false` uses a fixed medium speed. A number sets a fixed animation time in seconds.         |
-| **use_metadata**                                       | `boolean`             |        `false`         | Use the entity's own icon from Home Assistant when `icon` is not set.                                                           |
 | **secondary_info**                                     | `object`              |                        | Extra value shown in the circle. See [Secondary Info](#10-secondary-info-configuration-table).                                  |
 | **tap_action**, **hold_action**, **double_tap_action** | `object`              |    more-info on tap    | See [Actions](#15-action-configuration-table).                                                                                  |
 | **enable_glow**, **glow\_\***                          |                       |                        | Per-device glow overrides. See [Glows & animations](#-glows--animations).                                                       |
@@ -790,6 +855,7 @@ Controls the Home circle, which shows the household consumption.
 | **override_state**                                     | `boolean`             |        `false`         | Show the `entity` value instead of the value calculated from grid, solar and battery.                                     |
 | **subtract_individual**                                | `boolean`             |        `false`         | Subtract the total of the visible individual devices from the displayed Home value.                                       |
 | **circle_animation**                                   | `boolean`             |         `true`         | Set `false` to stop the animated source ring around the Home circle.                                                      |
+| **show_non_fossil_color**                              | `boolean`             |         `true`         | Include the low-carbon / fossil-fuel share as a colored segment on the Home ring (and glow source).                       |
 | **hide**                                               | `boolean`             |        `false`         | Hide the Home circle and the lines into it.                                                                               |
 | **unit_of_measurement**                                | `string`              |                        | Unit to display instead of the automatic W/kW.                                                                            |
 | **unit_white_space**                                   | `boolean`             |         `true`         | Add a space between the value and the unit.                                                                               |
@@ -868,7 +934,7 @@ Shows an additional value inside a circle, such as a voltage, daily energy or an
 | **unit_white_space**                                   | `boolean`             | Set `false` to remove the space before the unit. Default `true`.                                                       |
 | **icon**                                               | `string`              | Small icon shown before the value.                                                                                     |
 | **decimals**                                           | `number`              | Decimal places.                                                                                                        |
-| **display_zero**                                       | `boolean`             | Show the value even when it is 0. Default `false`.                                                                     |
+| **display_zero**                                       | `boolean`             | Set `false` to hide the value while it is 0 (or below `display_zero_tolerance`).                                       |
 | **display_zero_tolerance**                             | `number`              | Hide the value unless it reaches this number.                                                                          |
 | **accept_negative**                                    | `boolean`             | Show negative values as negative. Default `false` (the absolute value is shown).                                       |
 | **color_value**                                        | `boolean` \| `string` | Color the value with the entity's color. For the grid, `production` or `consumption` picks the export or import color. |
@@ -1095,14 +1161,14 @@ A single `grid` object keeps working exactly as before.
 
 ### 17. Floors
 
-Group your devices by Home Assistant floor (see the [Floors](#-floors) overview). Each selected floor gets one circle, which shows the combined power of its devices and feeds Home, and the devices connect to their floor instead of directly to Home. A device belongs to a floor through its area (or its device's area) in Home Assistant, so assign areas to floors in **Settings → Areas, labels & zones** first.
+Group your devices by Home Assistant floor (see the [Floors](#floors) overview). Each selected floor gets one circle, which shows the combined power of its devices and feeds Home, and the devices connect to their floor instead of directly to Home. A device belongs to a floor through its area (or its device's area) in Home Assistant, so assign areas to floors in **Settings → Areas, labels & zones** first.
 
 In the visual editor, the **Floors** section lists every floor from your Home Assistant instance. Tick the floors you want to display. Devices that are not on a selected floor are collected in an **Other** circle (switch it off with `show_other: false`). Floors are ordered by their Home Assistant level, highest first. Floor circles get a level-based icon and a color from a built-in palette unless overridden. With auto-discovery, `max_devices` defaults to `20`; with `show_other: false`, discovery only looks at devices on the selected floors.
 
 | Name                | Type      |     Default     | Description                                                                                                                               |
 | :------------------ | :-------- | :-------------: | :---------------------------------------------------------------------------------------------------------------------------------------- |
-| **enable**          | `boolean` |     `false`     | Turn floor grouping on. It also needs at least one entry in `selected_floors`.                                                            |
-| **selected_floors** | `list`    |      `[]`       | Floor IDs to display (for example `first_floor`).                                                                                         |
+| **enable**          | `boolean` |     `false`     | Turn floor grouping on.                                                                                                                   |
+| **selected_floors** | `list`    |      `[]`       | Floor IDs to display (for example `first_floor`). Empty shows every floor.                                                                |
 | **show_other**      | `boolean` |     `true`      | Show an extra circle for devices that are not on a selected floor.                                                                        |
 | **other_name**      | `string`  |     `Other`     | Name of the extra circle.                                                                                                                 |
 | **other_icon**      | `string`  | `mdi:dots-grid` | Icon of the extra circle.                                                                                                                 |
@@ -1130,6 +1196,52 @@ entities:
       first_floor:
         name: Ground floor
         entity: sensor.first_floor_power # real meter instead of the sum
+```
+
+[⬆ Back to the reference](#-configuration-reference)
+
+---
+
+### 18. Rooms
+
+Group your devices by Home Assistant room (area); see the [Rooms](#rooms) overview. When `floors` is enabled, each room connects to its parent Floor (`Home → Floor → Room → Devices`); when `floors` is off, rooms connect directly to **Home** (`Home → Room → Devices`).
+
+In the visual editor, the **Rooms** section fetches and lists every Home Assistant Area (grouped by floor), lets you toggle rooms on/off or add room IDs directly, and defaults `hide_empty: true` so rooms with no active devices stay hidden unless overridden with an `entity`.
+
+| Name               | Type      |     Default     | Description                                                                                                                             |
+| :----------------- | :-------- | :-------------: | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| **enable**         | `boolean` |     `false`     | Turn room grouping on.                                                                                                                  |
+| **selected_rooms** | `list`    |      `[]`       | Area IDs to display (for example `kitchen`, `living_room`). Empty shows every area.                                                     |
+| **hide_empty**     | `boolean` |     `true`      | Automatically hide checked rooms that have 0 visible devices (unless an `entity` override sensor is set).                               |
+| **show_other**     | `boolean` |     `true`      | Group devices with no room or unchecked rooms into an **Other** circle (under their Floor when Floors is active, or under Home).        |
+| **other_name**     | `string`  |     `Other`     | Name of the extra circle.                                                                                                               |
+| **other_icon**     | `string`  | `mdi:dots-grid` | Icon of the extra circle.                                                                                                               |
+| **other_color**    | `string`  |    `#78909c`    | Color of the extra circle.                                                                                                              |
+| **other_entity**   | `string`  |                 | Power entity to show on the extra circle instead of the sum of its devices.                                                             |
+| **overrides**      | `map`     |      `{}`       | Per-room overrides keyed by area ID. Each accepts `name`, `icon`, `color` and `entity` (a real power sensor to use instead of the sum). |
+
+```yaml
+type: custom:power-flow-card-extended
+entities:
+  grid:
+    entity: sensor.grid_power
+  home:
+    entity: sensor.home_power
+  individual_auto_discovery:
+    enable: true
+    max_devices: 20
+  floors:
+    enable: true
+    selected_floors:
+      - first_floor
+      - basement_floor
+  rooms:
+    enable: true
+    hide_empty: true
+    selected_rooms:
+      - kitchen
+      - living_room
+      - basement
 ```
 
 [⬆ Back to the reference](#-configuration-reference)
@@ -1302,7 +1414,7 @@ entities:
 ## 🙏 Credits & license
 
 - Built on Power Flow Card Plus by [flixlix](https://github.com/flixlix). Thank you for the foundation this card stands on.
-- Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the guides in [`docs/`](docs/).
+- More examples and explanations are in the guides in [`docs/`](docs/).
 - Released under the [MIT License](https://github.com/acenuke/power-flow-card-extended/blob/main/LICENSE).
 
 <div align="center">
