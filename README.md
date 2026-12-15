@@ -5,7 +5,7 @@
 **See where every watt comes from and where it goes, in one animated card.**
 
 [![Home Assistant Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg?style=for-the-badge&logo=home-assistant)](https://github.com/acenuke/power-flow-card-extended)
-[![Version](https://img.shields.io/badge/version-4.3.0-blue.svg?style=for-the-badge)](https://github.com/acenuke/power-flow-card-extended/releases)
+[![Version](https://img.shields.io/badge/version-4.4.0-blue.svg?style=for-the-badge)](https://github.com/acenuke/power-flow-card-extended/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://github.com/acenuke/power-flow-card-extended/blob/main/LICENSE)
 
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=acenuke&repository=power-flow-card-extended&category=plugin)
@@ -77,7 +77,7 @@ Or add it by hand:
 1. Download `power-flow-card-extended.js` from the [releases page](https://github.com/acenuke/power-flow-card-extended/releases).
 2. Copy it into your Home Assistant `www/` folder, for example `/config/www/power-flow-card-extended.js`.
 3. Add it as a resource under **Settings** → **Dashboards** → `⋮` → **Resources**:
-   - **URL:** `/local/power-flow-card-extended.js?v=4.3.0`
+   - **URL:** `/local/power-flow-card-extended.js?v=4.4.0`
    - **Resource type:** `JavaScript Module`
 
 ---
@@ -573,7 +573,6 @@ Handles the power import/export states, color styling, outages, and voltage stat
 | **unit_of_measurement**                                | `string`             |   W / kW automatically   | Unit to display. When set, the raw value is shown with this unit and is not converted.                                                                                                                                                   |
 | **unit_white_space**                                   | `boolean`            |          `true`          | Add a space between the value and the unit.                                                                                                                                                                                              |
 | **decimals**                                           | `number`             |   card-level decimals    | Decimal places for the values.                                                                                                                                                                                                           |
-| **use_metadata**                                       | `boolean`            |         `false`          | Use the entity's own icon from Home Assistant when `icon` is not set.                                                                                                                                                                    |
 | **secondary_info**                                     | `object`             |                          | Extra value shown in the circle. See [Secondary Info](#10-secondary-info-configuration-table).                                                                                                                                           |
 | **power_outage**                                       | `object`             |                          | Outage indicator. See [Power Outage](#14-power-outage-configuration).                                                                                                                                                                    |
 | **tap_action**, **hold_action**, **double_tap_action** | `object`             |     more-info on tap     | See [Actions](#15-action-configuration-table).                                                                                                                                                                                           |
@@ -617,7 +616,6 @@ Handles solar production tracking and the spinning solar icon.
 | **display_zero_state**                                 | `boolean` |         `true`         | Set `false` to hide the value text while production is 0.                                      |
 | **display_zero_tolerance**                             | `number`  |          `0`           | Values (W) below this are treated as 0.                                                        |
 | **invert_state**                                       | `boolean` |        `false`         | Use for inverters that report production as a negative number.                                 |
-| **use_metadata**                                       | `boolean` |        `false`         | Use the entity's own icon from Home Assistant when `icon` is not set.                          |
 | **secondary_info**                                     | `object`  |                        | Extra value shown in the circle. See [Secondary Info](#10-secondary-info-configuration-table). |
 | **tap_action**, **hold_action**, **double_tap_action** | `object`  |    more-info on tap    | See [Actions](#15-action-configuration-table).                                                 |
 | **enable_glow**, **enable_animations**, **glow\_\***   |           |                        | Per-entity glow and spin overrides. See [Glows & animations](#-glows--animations).             |
@@ -667,7 +665,6 @@ Tracks battery charge/discharge power and state of charge (SoC).
 | **display_zero**                                       | `boolean`            |         `true`         | Set `false` to hide the Battery circle while it is neither charging nor discharging.                                                                                                   |
 | **display_zero_tolerance**                             | `number`             |          `0`           | Values (W) below this are treated as 0.                                                                                                                                                |
 | **invert_state**                                       | `boolean`            |        `false`         | Reverses the sign of the sensor, for batteries that report charging as positive.                                                                                                       |
-| **use_metadata**                                       | `boolean`            |        `false`         | Use the entity's own icon from Home Assistant when `icon` is not set.                                                                                                                  |
 | **tap_action**, **hold_action**, **double_tap_action** | `object`             |    more-info on tap    | See [Actions](#15-action-configuration-table).                                                                                                                                         |
 | **enable_glow**, **enable_animations**, **glow\_\***   |                      |                        | Per-entity glow and pulse overrides. See [Glows & animations](#-glows--animations).                                                                                                    |
 
@@ -859,7 +856,6 @@ Controls the Home circle, which shows the household consumption.
 | **hide**                                               | `boolean`             |        `false`         | Hide the Home circle and the lines into it.                                                                               |
 | **unit_of_measurement**                                | `string`              |                        | Unit to display instead of the automatic W/kW.                                                                            |
 | **unit_white_space**                                   | `boolean`             |         `true`         | Add a space between the value and the unit.                                                                               |
-| **use_metadata**                                       | `boolean`             |        `false`         | Use the entity's own icon from Home Assistant when `icon` is not set.                                                     |
 | **secondary_info**                                     | `object`              |                        | See [Secondary Info](#10-secondary-info-configuration-table).                                                             |
 | **tap_action**, **hold_action**, **double_tap_action** | `object`              |    more-info on tap    | See [Actions](#15-action-configuration-table).                                                                            |
 | **enable_glow**, **enable_animations**, **glow\_\***   |                       |                        | Per-entity glow overrides. See [Glows & animations](#-glows--animations).                                                 |
