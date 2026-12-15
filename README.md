@@ -5,7 +5,7 @@
 **See where every watt comes from and where it goes, in one animated card.**
 
 [![Home Assistant Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg?style=for-the-badge&logo=home-assistant)](https://github.com/acenuke/power-flow-card-extended)
-[![Version](https://img.shields.io/badge/version-4.4.1-blue.svg?style=for-the-badge)](https://github.com/acenuke/power-flow-card-extended/releases)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg?style=for-the-badge)](https://github.com/acenuke/power-flow-card-extended/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://github.com/acenuke/power-flow-card-extended/blob/main/LICENSE)
 
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=acenuke&repository=power-flow-card-extended&category=plugin)
@@ -77,7 +77,7 @@ Or add it by hand:
 1. Download `power-flow-card-extended.js` from the [releases page](https://github.com/acenuke/power-flow-card-extended/releases).
 2. Copy it into your Home Assistant `www/` folder, for example `/config/www/power-flow-card-extended.js`.
 3. Add it as a resource under **Settings** → **Dashboards** → `⋮` → **Resources**:
-   - **URL:** `/local/power-flow-card-extended.js?v=4.4.1`
+   - **URL:** `/local/power-flow-card-extended.js?v=1.0.0`
    - **Resource type:** `JavaScript Module`
 
 ---
