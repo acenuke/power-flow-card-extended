@@ -1,5 +1,12 @@
 # power-flow-card-extended
 
+## 4.4.1
+
+### Patch Changes
+
+- Updated card registration documentation URL and console banner link to point to `acenuke/power-flow-card-extended`.
+- Added HACS / Home Assistant Marketplace validation metadata and workflow for catalog readiness.
+
 ## 4.4.0
 
 ### Minor Changes
