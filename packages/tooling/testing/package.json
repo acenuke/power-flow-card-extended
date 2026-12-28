@@ -1,0 +1,16 @@
+{
+  "name": "@acenuke-cards/testing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./vitest-base.js"
+  },
+  "dependencies": {
+    "@testing-library/dom": "catalog:",
+    "@vitest/ui": "4.1.5",
+    "happy-dom": "^20.9.0",
+    "jsdom": "catalog:",
+    "vitest": "catalog:packages"
+  }
+}

@@ -1410,7 +1410,6 @@ entities:
 ## 🙏 Credits & license
 
 - Built on Power Flow Card Plus by [flixlix](https://github.com/flixlix). Thank you for the foundation this card stands on.
-- More examples and explanations are in the guides in [`docs/`](docs/).
 - Released under the [MIT License](https://github.com/acenuke/power-flow-card-extended/blob/main/LICENSE).
 
 <div align="center">

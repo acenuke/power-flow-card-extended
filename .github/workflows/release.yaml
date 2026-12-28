@@ -1,0 +1,103 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and release (e.g. v1.0.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine tag
+        id: tag
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${{ github.ref_name }}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout tagged source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck and test
+        run: |
+          pnpm --filter power-flow-card-extended typecheck
+          pnpm --filter power-flow-card-extended test
+
+      - name: Build production bundle
+        run: pnpm --filter power-flow-card-extended build
+
+      - name: Verify bundle output
+        shell: bash
+        run: |
+          BUNDLE="packages/acenuke-cards/power-flow-card-extended/dist/power-flow-card-extended.js"
+          if [ ! -f "$BUNDLE" ]; then
+            echo "::error::Build output not found at $BUNDLE"
+            exit 1
+          fi
+          ls -lh "$BUNDLE"
+          cp "$BUNDLE" ./power-flow-card-extended.js
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          NOTES=""
+          if [ -f "CHANGELOG.md" ]; then
+            NOTES=$(awk -v ver="$VERSION" '
+              $0 ~ "^## " ver "($|[[:space:]])" { flag=1; next }
+              /^## / { flag=0 }
+              flag { print }
+            ' CHANGELOG.md)
+          fi
+
+          if [ -z "$(echo "$NOTES" | tr -d '[:space:]')" ]; then
+            NOTES="Release ${TAG}"
+          fi
+
+          PRERELEASE_FLAG=""
+          if [[ "$VERSION" == *"-"* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ./power-flow-card-extended.js --clobber
+          else
+            gh release create "$TAG" ./power-flow-card-extended.js \
+              --title "$TAG" \
+              --notes "$NOTES" \
+              $PRERELEASE_FLAG
+          fi

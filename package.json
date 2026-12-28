@@ -1,23 +1,47 @@
 {
-  "name": "power-flow-card-extended",
+  "name": "acenuke-cards",
   "private": true,
-  "version": "1.0.0",
-  "type": "module",
-  "description": "A power flow card for Home Assistant",
-  "keywords": [
-    "home-assistant",
-    "homeassistant",
-    "hass",
-    "dashboard",
-    "custom-cards"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/acenuke/power-flow-card-extended.git"
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "format": "turbo run format",
+    "format:check": "turbo run format:check",
+    "precommit": "turbo run precommit",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test"
   },
-  "author": "acenuke",
-  "bugs": {
-    "url": "https://github.com/acenuke/power-flow-card-extended/issues"
+  "devDependencies": {
+    "@acenuke-cards/eslint-config": "workspace:*",
+    "@acenuke-cards/prettier-config": "workspace:*",
+    "@changesets/changelog-github": "catalog:packages",
+    "@changesets/cli": "catalog:packages",
+    "@rollup/pluginutils": "^5.0.1",
+    "caniuse-lite": "^1.0.30001793",
+    "eslint": "catalog:packages",
+    "prettier": "catalog:",
+    "prettier-plugin-embed": "catalog:packages",
+    "prettier-plugin-organize-imports": "^4.3.0",
+    "prettier-plugin-tailwindcss": "^0.8.0",
+    "turbo": "^2.9.7"
   },
-  "homepage": "https://github.com/acenuke/power-flow-card-extended#readme"
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "pnpm": {
+    "publicHoistPattern": [
+      "prettier-plugin-tailwindcss",
+      "prettier-plugin-organize-imports"
+    ],
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "lightningcss"
+    ],
+    "ignoredBuiltDependencies": [
+      "msw",
+      "unrs-resolver"
+    ]
+  }
 }
